@@ -1,4 +1,4 @@
-export type LogMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "OPTIONS" | "HEAD";
+export type LogMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD";
 
 export type NormalizeMode = "exact" | "stripQuery" | "collapseIds";
 
@@ -17,6 +17,8 @@ export type AggregatedEndpoint = {
   maxMs: number;
   minMs: number;
   errorCount: number;
+  /** Requests per latency histogram bin (`LATENCY_BIN_EDGES_MS`). */
+  latencyBins: ArrayLike<number>;
 };
 
 export type CronAggregated = {
@@ -53,6 +55,18 @@ export type CronSummary = {
   slowestRun: number;
 };
 
+export type DaySummary = {
+  date: string;
+  count: number;
+  errorCount: number;
+  avgMs: number;
+  p95Ms: number;
+  p99Ms: number;
+  maxMs: number;
+  slowCount: number;
+  hourlyStats: HourlyBucket[];
+};
+
 export type ParseOptions = {
   normalizeMode: NormalizeMode;
   methodFilter: string[] | null;
@@ -61,6 +75,7 @@ export type ParseOptions = {
   cronQuery: string;
   cronMinMs: number;
   cronShowFailedOnly: boolean;
+  dateFilter?: string | null | undefined;
 };
 
 export type HourlyBucket = {
@@ -83,40 +98,25 @@ export type AggregatedResult = {
   methods: string[];
   unmatchedSample: string[];
   unmatchedCount: number;
+  dates: string[];
+  dailyStats: DaySummary[];
+};
+
+/** One endpoint's filtered requests over time, in the dashboard's day / hour shapes. */
+export type EndpointTimeline = {
+  dailyStats: DaySummary[];
+  /** Hour-of-day profile over every day, for logs without dates. */
+  hourlyStats: HourlyBucket[];
 };
 
 export type CronEventCompact = {
-  ts?: string;
+  ts?: string | undefined;
   event: "start" | "done" | "fail";
   name: string;
-  durationMs?: number;
+  durationMs?: number | undefined;
 };
 
-export type HttpRequestHit = {
-  method: LogMethod;
-  path: string;
-  status: number;
-  durationMs: number;
-  hour?: number;
-};
-
-export type ParsedLine =
-  | { kind: "http"; hit: HttpRequestHit }
-  | { kind: "cron"; event: CronEventCompact }
-  | { kind: "unmatched" }
-  | { kind: "empty" };
-
-export const METHODS: LogMethod[] = [
-  "GET",
-  "POST",
-  "PUT",
-  "PATCH",
-  "DELETE",
-  "OPTIONS",
-  "HEAD",
-];
-
-export const METHOD_INDEX = new Map(METHODS.map((m, i) => [m, i]));
+export const METHODS: LogMethod[] = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD"];
 
 export const EMPTY_RESULT: AggregatedResult = {
   api: [],
@@ -127,5 +127,6 @@ export const EMPTY_RESULT: AggregatedResult = {
   methods: [],
   unmatchedSample: [],
   unmatchedCount: 0,
+  dates: [],
+  dailyStats: [],
 };
-

@@ -1,156 +1,314 @@
-import { useMemo } from "react";
-import { Copy } from "lucide-react";
-import { List, type RowComponentProps } from "react-window";
+import { createMemo, createRoot, Show } from "solid-js";
+import { Dynamic } from "@solidjs/web";
+import ArrowDown from "@lucide/solid/icons/arrow-down";
+import ArrowUpDown from "@lucide/solid/icons/arrow-up-down";
+import Copy from "@lucide/solid/icons/copy";
+import { EmptyNote, ghostButtonClass } from "./ui/primitives";
+import { VirtualList, type VirtualListApi } from "./ui/VirtualList";
 import type { AggregatedEndpoint } from "../parser";
-import { EMPTY_API, useAnalysisStore } from "../store/analysisStore";
-import { useDebouncedValue } from "../hooks/useParserWorker";
-import { formatMs, formatNum } from "../utils/format";
-import { buildApiTsv } from "../utils/exportSpreadsheet";
+import { EMPTY_API, analysisState, analysisStore, type ApiSortKey } from "../store/analysisStore";
+import { shallowEqual } from "../store/reactive";
+import { decimal, formatMs, formatNum } from "../utils/format";
+import { buildApiTsv, filterApiEndpoints, sortApiEndpoints } from "../utils/exportSpreadsheet";
+import { ariaBool } from "../utils/aria";
 import { cn } from "../utils/cn";
+import { MethodBadge } from "./ui/Tag";
+import { rowPx } from "./ui/theme";
 
-function MethodBadge({ method }: { method: string }) {
-  const styles: Record<string, string> = {
-    GET: "bg-sky-50 text-sky-700 ring-sky-200 dark:border dark:border-sky-600/60 dark:bg-[#062238] dark:text-[#38bdf8]",
-    POST: "bg-emerald-50 text-emerald-700 ring-emerald-200 dark:border dark:border-emerald-600/60 dark:bg-[#06261c] dark:text-[#34d399]",
-    PUT: "bg-amber-50 text-amber-700 ring-amber-200 dark:border dark:border-amber-600/60 dark:bg-[#381a06] dark:text-[#fbbf24]",
-    PATCH: "bg-amber-50 text-amber-700 ring-amber-200 dark:border dark:border-amber-600/60 dark:bg-[#381a06] dark:text-[#fbbf24]",
-    DELETE: "bg-rose-50 text-rose-700 ring-rose-200 dark:border dark:border-rose-600/60 dark:bg-[#3d0818] dark:text-[#fb7185]",
-    OPTIONS: "bg-slate-50 text-slate-600 ring-slate-200 dark:border dark:border-slate-700/60 dark:bg-slate-900 dark:text-slate-400",
-    HEAD: "bg-slate-50 text-slate-600 ring-slate-200 dark:border dark:border-slate-700/60 dark:bg-slate-900 dark:text-slate-400",
-  };
-  return (
-    <span
-      className={cn(
-        "inline-block shrink-0 rounded px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ring-1 dark:ring-0",
-        styles[method] ?? styles.GET,
-      )}
-    >
-      {method}
-    </span>
-  );
+const GRID =
+  "grid grid-cols-[minmax(0,1fr)_76px_64px_68px_128px_68px_72px] items-center gap-x-2 px-4";
+
+function latencyTone(ms: number): string {
+  if (ms >= 3000) return "bg-rose-500";
+  if (ms >= 1000) return "bg-amber-500";
+  if (ms >= 300) return "bg-blue-500";
+  return "bg-emerald-500";
 }
 
-type ApiRowProps = {
-  rows: AggregatedEndpoint[];
-  onCopyPath: (path: string) => void;
+export function errorRate(row: AggregatedEndpoint): number {
+  return row.count > 0 ? row.errorCount / row.count : 0;
+}
+
+export function formatRate(rate: number): string {
+  if (rate === 0) return "0%";
+  const v = rate * 100;
+  return `${decimal(v < 0.1 ? "<0.1" : v.toFixed(v >= 10 ? 0 : 1))}%`;
+}
+
+export type FilteredApi = {
+  /** Every endpoint matching the filters, in result order (the table sorts separately). */
+  all: AggregatedEndpoint[];
+  matchedEndpoints: number;
+  matchedRequests: number;
 };
 
-function ApiRow({ index, style, rows, onCopyPath }: RowComponentProps<ApiRowProps>) {
-  const row = rows[index]!;
-  const isEven = index % 2 === 0;
+/**
+ * Endpoints after the client-side filters, shared by the table, the charts and the filter
+ * bar. Sorting is a separate memo, so a sort re-runs only the table, not the chart aggregates.
+ */
+export const filteredApi = createRoot(() => {
+  const inputs = createMemo(
+    () => {
+      const f = analysisState.filters;
+      return { api: analysisState.result?.api ?? EMPTY_API, methods: f.methods, query: f.query };
+    },
+    { equals: shallowEqual },
+  );
+  return createMemo((): FilteredApi => {
+    const { api, methods, query } = inputs();
+    const filtered = filterApiEndpoints(api, methods, query);
+    let matchedRequests = 0;
+    for (const row of filtered) matchedRequests += row.count;
+    return { all: filtered, matchedEndpoints: filtered.length, matchedRequests };
+  });
+});
+
+/** The filtered endpoints in table order. */
+export const sortedApi = createRoot(() =>
+  createMemo(() =>
+    sortApiEndpoints(
+      filteredApi().all,
+      analysisState.filters.sortKey,
+      analysisState.filters.sortDir,
+    ),
+  ),
+);
+
+/** The first `topN` of the sorted endpoints: the rows the table shows. */
+export const apiTableRows = createRoot(() =>
+  createMemo(() => sortedApi().slice(0, analysisState.filters.topN)),
+);
+
+function SortHeader(props: { label: string; colKey: ApiSortKey; align?: "left" | "right" }) {
+  const active = () => analysisState.filters.sortKey === props.colKey;
+  const dir = () => analysisState.filters.sortDir;
   return (
-    <div
-      style={style}
-      className={cn(
-        "grid grid-cols-[minmax(0,1fr)_64px_64px_64px_64px_64px_56px] items-center gap-1 border-b border-slate-100 px-3 text-xs transition-colors dark:border-slate-800/60 hover:dark:bg-blue-950/30",
-        isEven ? "bg-white dark:bg-slate-900" : "bg-slate-50/80 dark:bg-[rgb(11,18,37)]",
+    <button
+      type="button"
+      onClick={() => handleApiSort(props.colKey)}
+      aria-sort={active() ? (dir() === "asc" ? "ascending" : "descending") : undefined}
+      class={cn(
+        "group flex items-center gap-1 whitespace-nowrap transition-colors",
+        props.align === "left" ? "justify-start" : "justify-end",
+        active()
+          ? "text-slate-900 dark:text-white"
+          : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white",
       )}
     >
-      <div className="flex min-w-0 items-center gap-2">
-        <MethodBadge method={row.method} />
-        <button
-          type="button"
-          title="Copy path"
-          onClick={() => onCopyPath(row.path)}
-          className="truncate text-left font-mono-data text-[11px] text-slate-800 hover:text-blue-700 dark:text-slate-200 dark:hover:text-blue-400"
-        >
-          {row.path}
-        </button>
-      </div>
-      <div className="text-right tabular-nums text-slate-700 dark:text-slate-300">{formatNum(row.count)}</div>
-      <div className="text-right tabular-nums text-slate-700 dark:text-slate-300">{formatMs(row.avgMs)}</div>
-      <div className="text-right font-bold tabular-nums text-blue-600 dark:text-blue-400">{formatMs(row.p95Ms)}</div>
-      <div className="text-right tabular-nums text-slate-700 dark:text-slate-300">{formatMs(row.p99Ms)}</div>
-      <div className="text-right font-bold tabular-nums text-amber-700 dark:text-amber-400">{formatMs(row.maxMs)}</div>
-      <div
-        className={cn(
-          "text-right tabular-nums",
-          row.errorCount > 0 ? "font-bold text-rose-600 dark:text-rose-500" : "text-slate-400 dark:text-slate-600",
+      {props.label}
+      <Dynamic
+        component={active() ? ArrowDown : ArrowUpDown}
+        class={cn(
+          "size-3 shrink-0 transition",
+          active() ? dir() === "asc" && "rotate-180" : "opacity-0 group-hover:opacity-60",
         )}
-      >
-        {formatNum(row.errorCount)}
-      </div>
-    </div>
+        aria-hidden="true"
+      />
+    </button>
   );
 }
 
-export function useFilteredApiRows(): AggregatedEndpoint[] {
-  const api = useAnalysisStore((s) => s.result?.api ?? EMPTY_API);
-  const methods = useAnalysisStore((s) => s.filters.methods);
-  const query = useAnalysisStore((s) => s.filters.query);
-  const sortKey = useAnalysisStore((s) => s.filters.sortKey);
-  const topN = useAnalysisStore((s) => s.filters.topN);
-  const debouncedQuery = useDebouncedValue(query, 200);
+const { setFilters, showToast } = analysisStore.getState();
 
-  return useMemo(() => {
-    const methodSet = methods.length > 0 ? new Set(methods) : null;
-    const q = debouncedQuery.trim().toLowerCase();
-    let rows = api;
-    if (methodSet) rows = rows.filter((r) => methodSet.has(r.method));
-    if (q) rows = rows.filter((r) => r.path.toLowerCase().includes(q) || r.key.toLowerCase().includes(q));
-    rows = [...rows].sort((a, b) => (b[sortKey] as number) - (a[sortKey] as number));
-    return rows.slice(0, topN);
-  }, [api, methods, debouncedQuery, sortKey, topN]);
+function handleApiSort(key: ApiSortKey) {
+  const { sortKey, sortDir } = analysisStore.getState().filters;
+  if (sortKey === key) setFilters({ sortDir: sortDir === "asc" ? "desc" : "asc" });
+  else setFilters({ sortKey: key, sortDir: key === "path" ? "asc" : "desc" });
 }
 
-export function ApiTable({ rows }: { rows: AggregatedEndpoint[] }) {
-  const showToast = useAnalysisStore((s) => s.showToast);
-  const height = Math.min(420, Math.max(120, rows.length * 32 + 36));
+export async function copyText(text: string, message: string) {
+  await navigator.clipboard.writeText(text);
+  showToast(message);
+}
 
-  const onCopyPath = async (path: string) => {
-    await navigator.clipboard.writeText(path);
-    showToast("Path copied");
-  };
+const ROW_HEIGHT = 38;
 
-  const copyTsv = async () => {
-    if (rows.length === 0) return;
-    await navigator.clipboard.writeText(buildApiTsv(rows));
-    showToast("API table copied — paste into Excel");
+const TOP_N_MAX = 500;
+
+function ApiRow(props: {
+  row: AggregatedEndpoint;
+  index: number;
+  maxP95: number;
+  selected: boolean;
+  onSelect: (key: string | null) => void;
+}) {
+  const rate = () => errorRate(props.row);
+  return (
+    <button
+      type="button"
+      aria-pressed={ariaBool(props.selected)}
+      data-row-index={props.index}
+      onClick={() => props.onSelect(props.selected ? null : props.row.key)}
+      class={cn(
+        GRID,
+        "h-full w-full border-b border-slate-100 text-left text-[13px] transition-[background-color] focus-visible:outline-offset-[-2px] dark:border-slate-800/70",
+        props.selected
+          ? "bg-blue-50 shadow-[inset_3px_0_0_var(--color-blue-600)] dark:bg-blue-950/40 dark:shadow-[inset_3px_0_0_var(--color-blue-400)]"
+          : "hover:bg-slate-50 dark:hover:bg-slate-800/40",
+      )}
+    >
+      <span class="flex min-w-0 items-center gap-2.5">
+        <MethodBadge method={props.row.method} />
+        <span
+          class="truncate font-mono-data text-[12.5px] text-slate-800 dark:text-slate-200"
+          title={props.row.path}
+        >
+          {props.row.path}
+        </span>
+      </span>
+      <span class="text-right tabular-nums text-slate-700 dark:text-slate-300">
+        {formatNum(props.row.count)}
+      </span>
+      <span
+        class={cn(
+          "text-right tabular-nums",
+          rate() >= 0.05
+            ? "font-semibold text-rose-600 dark:text-rose-400"
+            : rate() > 0
+              ? "text-amber-700 dark:text-amber-400"
+              : "text-slate-400 dark:text-slate-600",
+        )}
+        title={`${formatNum(props.row.errorCount)} errors`}
+      >
+        {formatRate(rate())}
+      </span>
+      <span class="text-right tabular-nums text-slate-600 dark:text-slate-400">
+        {formatMs(props.row.avgMs)}
+      </span>
+      <span class="flex items-center gap-2">
+        <span class="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+          <span
+            class={cn("block h-full rounded-full", latencyTone(props.row.p95Ms))}
+            style={{ width: `${Math.max(3, (props.row.p95Ms / props.maxP95) * 100)}%` }}
+          />
+        </span>
+        <span class="min-w-14 shrink-0 text-right font-semibold tabular-nums text-slate-900 dark:text-white">
+          {formatMs(props.row.p95Ms)}
+        </span>
+      </span>
+      <span class="text-right tabular-nums text-slate-600 dark:text-slate-400">
+        {formatMs(props.row.p99Ms)}
+      </span>
+      <span class="text-right tabular-nums text-slate-600 dark:text-slate-400">
+        {formatMs(props.row.maxMs)}
+      </span>
+    </button>
+  );
+}
+
+export function ApiTable(props: {
+  selectedKey: string | null;
+  onSelect: (key: string | null) => void;
+}) {
+  const rows = apiTableRows;
+  const matched = () => filteredApi().matchedEndpoints;
+  const topN = () => analysisState.filters.topN;
+  let list: VirtualListApi | undefined;
+
+  // Arrow keys move the selection; the focused row follows so Enter keeps working.
+  const onKeyDown = (e: KeyboardEvent & { currentTarget: HTMLDivElement }) => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    e.preventDefault();
+    const all = rows();
+    const current = all.findIndex((r) => r.key === props.selectedKey);
+    const next =
+      current < 0
+        ? 0
+        : Math.max(0, Math.min(all.length - 1, current + (e.key === "ArrowDown" ? 1 : -1)));
+    const row = all[next];
+    if (!row) return;
+    const container = e.currentTarget;
+    props.onSelect(row.key);
+    list?.scrollToRow(next);
+    requestAnimationFrame(() =>
+      container.querySelector<HTMLElement>(`[data-row-index="${next}"]`)?.focus(),
+    );
   };
+  const maxP95 = createMemo(() => {
+    let max = 1;
+    for (const r of rows()) if (r.p95Ms > max) max = r.p95Ms;
+    return max;
+  });
 
   return (
-    <section className="overflow-hidden rounded border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-      <div className="flex items-center justify-between border-b border-slate-200 px-3 py-2 dark:border-slate-800">
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300">
-          Slow API endpoints
-        </h2>
+    <section
+      id="pm2-endpoints"
+      class="flex scroll-mt-20 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+    >
+      <header class="flex items-center gap-3 border-b border-slate-100 px-3.5 py-2.5 dark:border-slate-800">
+        <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">Endpoints</h2>
+        <span class="text-xs text-slate-500 tabular-nums dark:text-slate-400">
+          {rows().length < matched()
+            ? `top ${formatNum(rows().length)} of ${formatNum(matched())}`
+            : formatNum(matched())}
+        </span>
         <button
           type="button"
-          onClick={() => void copyTsv()}
-          disabled={rows.length === 0}
-          className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 hover:text-slate-800 disabled:opacity-40 dark:text-slate-400 dark:hover:text-slate-200"
+          onClick={() =>
+            void copyText(buildApiTsv(rows()), "Endpoint table copied; paste it into a spreadsheet")
+          }
+          disabled={rows().length === 0}
+          class={cn(ghostButtonClass, "ml-auto h-7 text-xs")}
         >
-          <Copy className="size-3" aria-hidden />
-          Copy TSV
+          <Copy class="size-3.5" aria-hidden="true" />
+          Copy table
         </button>
-      </div>
-      {rows.length === 0 ? (
-        <div className="px-3 py-10 text-center text-sm text-slate-400 dark:text-slate-500">
-          Upload or paste logs to see endpoints here.
-        </div>
-      ) : (
-        <div style={{ height }}>
-          <div className="grid grid-cols-[minmax(0,1fr)_64px_64px_64px_64px_64px_56px] items-center gap-1 border-b border-slate-100 bg-slate-50 px-3 py-2 text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
-            <div>Endpoint</div>
-            <div className="text-right">Count</div>
-            <div className="text-right">Avg</div>
-            <div className="text-right">p95</div>
-            <div className="text-right">p99</div>
-            <div className="text-right">Max</div>
-            <div className="text-right">Err</div>
+      </header>
+      <Show
+        when={rows().length > 0}
+        fallback={<EmptyNote>No endpoints match these filters.</EmptyNote>}
+      >
+        <div class="overflow-x-auto" onKeyDown={onKeyDown}>
+          <div class="min-w-[720px]">
+            <div
+              class={cn(
+                GRID,
+                "h-9 border-b border-slate-200 bg-slate-50 text-xs font-medium dark:border-slate-800 dark:bg-slate-950/50",
+              )}
+            >
+              <SortHeader label="Endpoint" colKey="path" align="left" />
+              <SortHeader label="Requests" colKey="count" />
+              <SortHeader label="Errors" colKey="errorCount" />
+              <SortHeader label="Avg" colKey="avgMs" />
+              <SortHeader label="p95" colKey="p95Ms" />
+              <SortHeader label="p99" colKey="p99Ms" />
+              <SortHeader label="Max" colKey="maxMs" />
+            </div>
+            <VirtualList
+              items={rows()}
+              rowHeight={rowPx(ROW_HEIGHT)}
+              height={Math.min(ROW_HEIGHT * 14, rows().length * rowPx(ROW_HEIGHT))}
+              api={(api) => {
+                list = api;
+              }}
+            >
+              {(row, index) => (
+                <ApiRow
+                  row={row()}
+                  index={index}
+                  maxP95={maxP95()}
+                  selected={row().key === props.selectedKey}
+                  onSelect={props.onSelect}
+                />
+              )}
+            </VirtualList>
           </div>
-          <div style={{ height: height - 36 }}>
-            <List
-              rowComponent={ApiRow}
-              rowCount={rows.length}
-              rowHeight={32}
-              rowProps={{ rows, onCopyPath }}
-              overscanCount={8}
-              style={{ height: "100%", width: "100%" }}
-            />
-          </div>
         </div>
-      )}
+      </Show>
+      <Show when={rows().length < matched() && topN() < TOP_N_MAX}>
+        <footer class="flex items-center justify-center gap-3 border-t border-slate-100 px-4 py-2.5 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+          <span class="tabular-nums">
+            {formatNum(matched() - rows().length)} more endpoints match
+          </span>
+          <button
+            type="button"
+            onClick={() => setFilters({ topN: Math.min(TOP_N_MAX, topN() + 50) })}
+            class="font-semibold text-blue-600 hover:underline dark:text-blue-400"
+          >
+            Show {formatNum(Math.min(50, matched() - rows().length, TOP_N_MAX - topN()))} more
+          </button>
+        </footer>
+      </Show>
     </section>
   );
 }

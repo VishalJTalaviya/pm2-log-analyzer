@@ -1,0 +1,20 @@
+[package]
+name = "unrar-rs"
+version = "0.11.0"
+edition = "2024"
+description = "Reduced copy of unrar-rs: streaming RAR extraction for the browser and desktop apps"
+readme = "README.md"
+license-file = "LICENSE"
+repository = "https://github.com/scryer-media/rarpar"
+
+[dependencies]
+crc32fast = "1"
+memchr = "2"
+ppmd-turbo = "0.2.3"
+simd-core = { path = "../../simd-core" }
+
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+rayon = "1.12"
+
+[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dependencies]
+js-sys = { version = "=0.3.107", default-features = false }

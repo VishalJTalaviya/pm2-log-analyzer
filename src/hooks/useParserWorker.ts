@@ -1,16 +1,23 @@
-import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   ParsePerfStages,
   ReaggPerfStages,
   WorkerMessage,
   WorkerResponse,
 } from "../workers/logParserWorker";
-import LogParserWorker from "../workers/logParserWorker.ts?worker&inline";
+import LogParserWorker from "../workers/logParserWorker.ts?worker";
+import { analysisStore, workerParseOptions } from "../store/analysisStore";
+import { formatNum } from "../utils/format";
+import { isDesktop } from "../utils/platform";
+import { whenIdle } from "../utils/idle";
+import { createLatest } from "../utils/latest";
+import { apiFromColumns } from "../wasm/decodePartial";
+import type { EndpointTimeline } from "../parser";
 import {
-  useAnalysisStore,
-  workerParseOptions,
-  type ParseProgress,
-} from "../store/analysisStore";
+  clearNative,
+  endpointTimelineNative,
+  isNativePm2Active,
+  reaggregatePm2Native,
+} from "../services/nativeBridge";
 
 type Pm2Bench = {
   at: string;
@@ -24,7 +31,6 @@ type Pm2Bench = {
   cronJobs?: number;
   p95Ms?: number;
   crossOriginIsolated?: boolean;
-  /** Total Wasm linear memory across shard workers (MB). */
   workerWasmHeapMB?: number;
   stages?: ParsePerfStages;
   reaggTimes: number[];
@@ -32,12 +38,14 @@ type Pm2Bench = {
   lastReaggMs?: number;
 };
 
-function benchWin(): Window & { __PM2_BENCH__?: Pm2Bench } {
-  return window as Window & { __PM2_BENCH__?: Pm2Bench };
+declare global {
+  interface Window {
+    __PM2_BENCH__?: Pm2Bench;
+  }
 }
 
 function ensureBench(partial?: Partial<Pm2Bench>): Pm2Bench {
-  const w = benchWin();
+  const w = window;
   if (!w.__PM2_BENCH__) {
     w.__PM2_BENCH__ = {
       at: new Date().toISOString(),
@@ -50,217 +58,324 @@ function ensureBench(partial?: Partial<Pm2Bench>): Pm2Bench {
   return w.__PM2_BENCH__;
 }
 
-export function useParserWorker() {
-  const workerRef = useRef<Worker | null>(null);
-  const resolveRef = useRef<((value: unknown) => void) | null>(null);
-  const rejectRef = useRef<((reason: Error) => void) | null>(null);
-  const skipNextReagg = useRef(false);
+function createBenchForParse(source: Pm2Bench["source"], fileName?: string, fileBytes?: number) {
+  const partial: Partial<Pm2Bench> = {
+    at: new Date().toISOString(),
+    source,
+    crossOriginIsolated: window.crossOriginIsolated,
+    reaggTimes: [],
+    reaggStages: [],
+    parseWallMs: 0,
+    workerWasmHeapMB: 0,
+  };
+  if (fileName !== undefined) partial.fileName = fileName;
+  if (fileBytes !== undefined) partial.fileBytes = fileBytes;
+  ensureBench(partial);
+}
 
-  const setWorkerReady = useAnalysisStore((s) => s.setWorkerReady);
-  const setParsing = useAnalysisStore((s) => s.setParsing);
-  const setProgress = useAnalysisStore((s) => s.setProgress);
-  const setResult = useAnalysisStore((s) => s.setResult);
-  const setError = useAnalysisStore((s) => s.setError);
-  const showToast = useAnalysisStore((s) => s.showToast);
+function finalizeBench(parseWallMs: number) {
+  const result = analysisStore.getState().result;
+  ensureBench({
+    parseWallMs,
+    matched: result?.summary.matched ?? 0,
+    unmatched: result?.summary.unmatched ?? 0,
+    apiEndpoints: result?.api.length ?? 0,
+    cronJobs: result?.cron.length ?? 0,
+    p95Ms: result?.summary.p95Ms ?? 0,
+  });
+  return result;
+}
 
-  useEffect(() => {
-    const worker = new LogParserWorker();
-    workerRef.current = worker;
+const { clearAnalysis, setError, setParsing, setProgress, setResult, setWorkerReady, showToast } =
+  analysisStore.getState();
 
-    worker.onmessage = (e: MessageEvent<WorkerResponse>) => {
-      const msg = e.data;
-      switch (msg.type) {
-        case "PROGRESS":
-          setProgress(msg.payload as ParseProgress);
-          break;
-        case "PERF": {
-          const b = ensureBench();
-          if (msg.payload.kind === "reagg") {
-            b.reaggStages = [...(b.reaggStages ?? []), msg.payload];
-          } else {
-            b.stages = msg.payload;
-          }
-          break;
-        }
-        case "RESULT":
-          setResult(msg.payload);
-          setProgress({ stage: "complete", processed: 100, total: 100, percent: 100 });
-          setParsing(false);
-          resolveRef.current?.(msg.payload);
-          resolveRef.current = null;
-          rejectRef.current = null;
-          break;
-        case "ERROR":
-          setError(msg.payload.message);
-          setParsing(false);
-          showToast(msg.payload.message);
-          rejectRef.current?.(new Error(msg.payload.message));
-          resolveRef.current = null;
-          rejectRef.current = null;
-          break;
-        case "DONE":
-          if (msg.payload?.workerWasmHeapMB != null) {
-            ensureBench({ workerWasmHeapMB: msg.payload.workerWasmHeapMB });
-          }
-          break;
-      }
-    };
+let worker: Worker | null = null;
+let resolveFn: (() => void) | null = null;
+let rejectFn: ((reason: Error) => void) | null = null;
 
-    worker.onerror = (err) => {
-      const message = err.message || "Worker error";
-      setError(message);
-      setParsing(false);
-      showToast(message);
-      rejectRef.current?.(new Error(message));
-      resolveRef.current = null;
-      rejectRef.current = null;
-    };
+/** Endpoint timeline requests in flight, by request id. */
+const timelineRequests = new Map<
+  number,
+  { resolve: (timeline: EndpointTimeline) => void; reject: (reason: Error) => void }
+>();
+let nextTimelineId = 0;
 
-    setWorkerReady(true);
-    return () => {
-      worker.terminate();
-      workerRef.current = null;
-      setWorkerReady(false);
-    };
-  }, [setWorkerReady, setParsing, setProgress, setResult, setError, showToast]);
+function handlePerfMessage(payload: ParsePerfStages | ReaggPerfStages) {
+  const b = ensureBench();
+  if (payload.kind === "reagg") b.reaggStages = [...(b.reaggStages ?? []), payload];
+  else b.stages = payload;
+}
 
-  const run = useCallback(
-    (message: WorkerMessage) => {
-      return new Promise((resolve, reject) => {
-        if (!workerRef.current) {
-          reject(new Error("Worker not ready"));
-          return;
-        }
-        setParsing(true);
-        setError(null);
-        setProgress({ stage: "parsing", processed: 0, total: 100, percent: 0 });
-        resolveRef.current = resolve;
-        rejectRef.current = reject;
-        workerRef.current.postMessage(message);
-      });
-    },
-    [setParsing, setError, setProgress],
-  );
-
-  const parseFile = useCallback(
-    async (file: File) => {
-      const options = workerParseOptions(useAnalysisStore.getState().filters);
-      skipNextReagg.current = true;
-      // Create before PARSE so PERF messages can land stages.
-      ensureBench({
-        at: new Date().toISOString(),
-        source: "file",
-        fileName: file.name,
-        fileBytes: file.size,
-        crossOriginIsolated: window.crossOriginIsolated,
-        reaggTimes: [],
-        reaggStages: [],
-        parseWallMs: 0,
-        workerWasmHeapMB: 0,
-      });
-      const t0 = performance.now();
-      await run({ type: "PARSE_FILE", payload: { file, options } });
-      const ms = Math.round(performance.now() - t0);
-      const result = useAnalysisStore.getState().result;
-      ensureBench({
-        parseWallMs: ms,
-        matched: result?.summary.matched ?? 0,
-        unmatched: result?.summary.unmatched ?? 0,
-        apiEndpoints: result?.api.length ?? 0,
-        cronJobs: result?.cron.length ?? 0,
-        p95Ms: result?.summary.p95Ms ?? 0,
-      });
-      showToast(`Parsed ${result?.summary.matched.toLocaleString() ?? 0} requests in ${ms}ms`);
-    },
-    [run, showToast],
-  );
-
-  const parseText = useCallback(
-    async (text: string) => {
-      const options = workerParseOptions(useAnalysisStore.getState().filters);
-      skipNextReagg.current = true;
-      ensureBench({
-        at: new Date().toISOString(),
-        source: "text",
-        reaggTimes: [],
-        reaggStages: [],
-        parseWallMs: 0,
-        workerWasmHeapMB: 0,
-      });
-      const t0 = performance.now();
-      await run({ type: "PARSE_TEXT", payload: { text, options } });
-      const ms = Math.round(performance.now() - t0);
-      const result = useAnalysisStore.getState().result;
-      ensureBench({
-        parseWallMs: ms,
-        matched: result?.summary.matched ?? 0,
-        unmatched: result?.summary.unmatched ?? 0,
-        apiEndpoints: result?.api.length ?? 0,
-        cronJobs: result?.cron.length ?? 0,
-        p95Ms: result?.summary.p95Ms ?? 0,
-      });
-      showToast(`Parsed ${result?.summary.matched.toLocaleString() ?? 0} requests in ${ms}ms`);
-    },
-    [run, showToast],
-  );
-
-  const reaggregate = useCallback(async () => {
-    const options = workerParseOptions(useAnalysisStore.getState().filters);
-    const t0 = performance.now();
-    await run({ type: "REAGGREGATE", payload: { options } });
-    const ms = Math.round(performance.now() - t0);
-    const b = ensureBench();
-    b.lastReaggMs = ms;
-    b.reaggTimes = [...(b.reaggTimes ?? []), ms];
-  }, [run]);
-
-  const cancel = useCallback(() => {
-    workerRef.current?.postMessage({ type: "CANCEL" } satisfies WorkerMessage);
+function handleResultMessage(payload: WorkerResponse & { type: "RESULT" }) {
+  const { apiColumns, ...rest } = payload.payload;
+  setResult({ ...rest, api: apiFromColumns(apiColumns) });
+  if (analysisStore.getState().isParsing) {
+    setProgress({ stage: "complete", processed: 100, total: 100, percent: 100 });
     setParsing(false);
-  }, [setParsing]);
+  }
+  resolveFn?.();
+  resolveFn = null;
+  rejectFn = null;
+}
 
-  const clear = useCallback(() => {
-    workerRef.current?.postMessage({ type: "CLEAR" } satisfies WorkerMessage);
-    useAnalysisStore.getState().clearAnalysis();
-  }, []);
+function handleErrorMessage(payload: { message: string }) {
+  setError(payload.message);
+  setParsing(false);
+  showToast(payload.message);
+  rejectFn?.(new Error(payload.message));
+  resolveFn = null;
+  rejectFn = null;
+}
 
-  const normalizeMode = useAnalysisStore((s) => s.filters.normalizeMode);
-  const statusFamily = useAnalysisStore((s) => s.filters.statusFamily);
-  const minMs = useAnalysisStore((s) => s.filters.minMs);
-  const cronQuery = useAnalysisStore((s) => s.filters.cronQuery);
-  const cronMinMs = useAnalysisStore((s) => s.filters.cronMinMs);
-  const cronShowFailedOnly = useAnalysisStore((s) => s.filters.cronShowFailedOnly);
-  const hasData = useAnalysisStore((s) => s.hasData);
+const workerHandlers = {
+  PROGRESS: (msg: WorkerResponse) => {
+    // SAFETY: handler invoked only for matching type
+    setProgress((msg as Extract<WorkerResponse, { type: "PROGRESS" }>).payload);
+  },
+  PERF: (msg: WorkerResponse) => {
+    // SAFETY: payload kind checked inside handlePerfMessage
+    handlePerfMessage((msg as Extract<WorkerResponse, { type: "PERF" }>).payload);
+  },
+  RESULT: (msg: WorkerResponse) => {
+    // SAFETY: RESULT payload is AggregatedResult
+    handleResultMessage(msg as Extract<WorkerResponse, { type: "RESULT" }>);
+  },
+  ERROR: (msg: WorkerResponse) => {
+    // SAFETY: ERROR payload always has message
+    handleErrorMessage((msg as Extract<WorkerResponse, { type: "ERROR" }>).payload);
+  },
+  ENDPOINT_TIMELINE: (msg: WorkerResponse) => {
+    // SAFETY: handler invoked only for matching type
+    const { id, timeline, error } = (msg as Extract<WorkerResponse, { type: "ENDPOINT_TIMELINE" }>)
+      .payload;
+    const request = timelineRequests.get(id);
+    timelineRequests.delete(id);
+    if (timeline) request?.resolve(timeline);
+    else request?.reject(new Error(error ?? "Timeline unavailable"));
+  },
+  DONE: (msg: WorkerResponse) => {
+    // SAFETY: DONE payload optional workerWasmHeapMB
+    const p = (msg as Extract<WorkerResponse, { type: "DONE" }>).payload;
+    if (p?.workerWasmHeapMB != null) ensureBench({ workerWasmHeapMB: p.workerWasmHeapMB });
+  },
+} satisfies Record<WorkerResponse["type"], (msg: WorkerResponse) => void>;
 
-  useEffect(() => {
-    if (!hasData) return;
-    if (skipNextReagg.current) {
-      skipNextReagg.current = false;
-      return;
+export function getOrCreateWorker(): Worker {
+  if (worker) return worker;
+  worker = new LogParserWorker();
+
+  worker.onmessage = (e: MessageEvent<WorkerResponse>) => {
+    const msg = e.data;
+    // SAFETY: msg.type is a valid WorkerResponse discriminator — handler map is exhaustive
+    const handler = workerHandlers[msg.type as keyof typeof workerHandlers];
+    if (handler) {
+      // SAFETY: handler signature matches WorkerResponse union
+      const typedHandler = handler as (m: WorkerResponse) => void;
+      typedHandler(msg);
     }
-    const id = setTimeout(() => {
-      void reaggregate();
-    }, 150);
-    return () => clearTimeout(id);
-  }, [
-    hasData,
-    normalizeMode,
-    statusFamily,
-    minMs,
-    cronQuery,
-    cronMinMs,
-    cronShowFailedOnly,
-    reaggregate,
-  ]);
+  };
 
-  return { parseFile, parseText, reaggregate, cancel, clear };
+  worker.onerror = (err) => {
+    const message = err.message || "Worker error";
+    setError(message);
+    setParsing(false);
+    showToast(message);
+    rejectFn?.(new Error(message));
+    resolveFn = null;
+    rejectFn = null;
+  };
+
+  setWorkerReady(true);
+  return worker;
 }
 
-export function useDebouncedValue<T>(value: T, delay: number): T {
-  const [debounced, setDebounced] = useState(value);
-  useEffect(() => {
-    const id = setTimeout(() => setDebounced(value), delay);
-    return () => clearTimeout(id);
-  }, [value, delay]);
-  return debounced;
+export function runParse(message: WorkerMessage, transfer?: Transferable[]): Promise<void> {
+  return new Promise<void>((resolve, reject) => {
+    const w = getOrCreateWorker();
+    setParsing(true);
+    setError(null);
+    setProgress({ stage: "parsing", processed: 0, total: 100, percent: 0 });
+    resolveFn = resolve;
+    rejectFn = reject;
+    if (transfer && transfer.length > 0) {
+      w.postMessage(message, transfer);
+    } else {
+      w.postMessage(message);
+    }
+  });
 }
+
+export function runReagg(message: WorkerMessage): Promise<void> {
+  return new Promise<void>((resolve, reject) => {
+    const w = getOrCreateWorker();
+    setError(null);
+    resolveFn = resolve;
+    rejectFn = reject;
+    w.postMessage(message);
+  });
+}
+
+/** Spin up the shard pool before an import needs it. */
+export function prewarmPm2Streams(): void {
+  getOrCreateWorker().postMessage({ type: "STREAMS_PREWARM" } satisfies WorkerMessage);
+}
+
+let streamStartedAt = 0;
+
+/** Open a streamed import; previous results stay visible until it finishes. */
+export function startPm2Streams(): void {
+  createBenchForParse("stream");
+  streamStartedAt = performance.now();
+  getOrCreateWorker().postMessage({ type: "STREAMS_START" } satisfies WorkerMessage);
+}
+
+/**
+ * Lines starting in `[start, end)` of a `fileSize`-byte file; `order` sorts files by upload
+ * order and `sizeHint` is the expected byte count, used to balance shards. A `spread`
+ * stream (pushed from offset 0 in order) has its chunks parsed across all shards.
+ */
+export function openPm2Stream(
+  streamId: number,
+  order: number[],
+  start: number,
+  end: number,
+  fileSize: number,
+  sizeHint = end - start,
+  spread = false,
+  recycle?: MessagePort,
+): void {
+  getOrCreateWorker().postMessage(
+    {
+      type: "STREAM_OPEN",
+      payload: { streamId, order, start, end, fileSize, sizeHint, spread, recycle },
+    } satisfies WorkerMessage,
+    recycle ? [recycle] : [],
+  );
+}
+
+/** Transfers `buffer`, which holds the stream's bytes from file offset `offset`. */
+export function pushPm2Chunk(streamId: number, offset: number, buffer: ArrayBuffer): void {
+  getOrCreateWorker().postMessage(
+    { type: "STREAM_CHUNK", payload: { streamId, offset, buffer } } satisfies WorkerMessage,
+    [buffer],
+  );
+}
+
+export function closePm2Stream(streamId: number): void {
+  getOrCreateWorker().postMessage({
+    type: "STREAM_CLOSE",
+    payload: { streamId },
+  } satisfies WorkerMessage);
+}
+
+export async function finishPm2Streams(
+  fileName: string,
+  fileBytes: number,
+  fileCount: number,
+): Promise<void> {
+  ensureBench({ fileName, fileBytes });
+  const options = workerParseOptions(analysisStore.getState().filters);
+  await runParse({ type: "STREAMS_FINISH", payload: { options } });
+  const ms = Math.round(performance.now() - streamStartedAt);
+  const result = finalizeBench(ms);
+  showToast(
+    fileCount > 1
+      ? `Parsed ${formatNum(result?.summary.matched ?? 0)} requests across ${fileCount} files in ${ms}ms`
+      : `Parsed ${formatNum(result?.summary.matched ?? 0)} requests in ${ms}ms`,
+  );
+}
+
+export async function parseFile(file: File): Promise<void> {
+  const options = workerParseOptions(analysisStore.getState().filters);
+  createBenchForParse("file", file.name, file.size);
+  const t0 = performance.now();
+  await runParse({ type: "PARSE_FILE", payload: { file, options } });
+  const ms = Math.round(performance.now() - t0);
+  const result = finalizeBench(ms);
+  showToast(`Parsed ${formatNum(result?.summary.matched ?? 0)} requests in ${ms}ms`);
+}
+
+export async function parseFiles(files: File[]): Promise<void> {
+  if (files.length === 0) return;
+  if (files.length === 1) return parseFile(files[0]!);
+  const totalBytes = files.reduce((acc, f) => acc + f.size, 0);
+  const options = workerParseOptions(analysisStore.getState().filters);
+  createBenchForParse("files", `${files.length} files`, totalBytes);
+  const t0 = performance.now();
+  await runParse({ type: "PARSE_FILES", payload: { files, options } });
+  const ms = Math.round(performance.now() - t0);
+  const result = finalizeBench(ms);
+  showToast(
+    `Parsed ${formatNum(result?.summary.matched ?? 0)} requests across ${files.length} files in ${ms}ms`,
+  );
+}
+
+export async function parseText(text: string): Promise<void> {
+  const options = workerParseOptions(analysisStore.getState().filters);
+  createBenchForParse("text");
+  const t0 = performance.now();
+  await runParse({ type: "PARSE_TEXT", payload: { text, options } });
+  const ms = Math.round(performance.now() - t0);
+  const result = finalizeBench(ms);
+  showToast(`Parsed ${formatNum(result?.summary.matched ?? 0)} requests in ${ms}ms`);
+}
+
+export async function reaggregate(): Promise<void> {
+  const t0 = performance.now();
+  if (isDesktop() && isNativePm2Active()) {
+    await reaggregatePm2Native();
+  } else {
+    const options = workerParseOptions(analysisStore.getState().filters);
+    await runReagg({ type: "REAGGREGATE", payload: { options } });
+  }
+  const ms = Math.round(performance.now() - t0);
+  const b = ensureBench();
+  b.lastReaggMs = ms;
+  b.reaggTimes = [...(b.reaggTimes ?? []), ms];
+}
+
+/** One endpoint's requests over time, under the current filters. */
+function requestTimeline(method: string, path: string): Promise<EndpointTimeline> {
+  if (isDesktop() && isNativePm2Active()) return endpointTimelineNative(method, path);
+  const options = workerParseOptions(analysisStore.getState().filters);
+  const id = ++nextTimelineId;
+  return new Promise((resolve, reject) => {
+    timelineRequests.set(id, { resolve, reject });
+    getOrCreateWorker().postMessage({
+      type: "ENDPOINT_TIMELINE",
+      payload: { id, options, method, path },
+    } satisfies WorkerMessage);
+  });
+}
+
+const latestTimeline = createLatest<EndpointTimeline>();
+
+/** One endpoint's days and hours under the current filters; null when a newer request took over. */
+export function fetchEndpointTimeline(
+  method: string,
+  path: string,
+): Promise<EndpointTimeline | null> {
+  return latestTimeline(() => requestTimeline(method, path));
+}
+
+export async function resetPm2Filters(): Promise<void> {
+  analysisStore.getState().resetFilters();
+  await reaggregate();
+}
+
+export function cancel(): void {
+  worker?.postMessage({ type: "CANCEL" } satisfies WorkerMessage);
+  setParsing(false);
+}
+
+export function clear(): void {
+  if (isDesktop() && isNativePm2Active()) {
+    void clearNative();
+  }
+  worker?.postMessage({ type: "CLEAR" } satisfies WorkerMessage);
+  clearAnalysis();
+}
+
+// Prewarm after first paint so the worker scripts and Wasm compile stay off the load path. The
+// desktop app parses natively, so its workers are created only if a browser path needs them.
+if (!isDesktop()) whenIdle(() => prewarmPm2Streams());

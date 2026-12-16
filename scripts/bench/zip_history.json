@@ -1,0 +1,3494 @@
+[
+  {
+    "id": "2026-09-08T17:20:27.085Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": null,
+    "git": {
+      "commit": "1669fe7",
+      "branch": "main",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 3,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 1.781,
+        "stddev": 0.011430952132988174,
+        "min": 1.765,
+        "max": 1.791
+      },
+      "uploadToReadySec": {
+        "avg": 2.8851666999999996,
+        "stddev": 0.018570994467897037,
+        "min": 2.8678224,
+        "max": 2.9109182
+      },
+      "throughputMBps": {
+        "avg": 389.54906720886567,
+        "stddev": 2.510604066628477,
+        "min": 387.3580067867277,
+        "max": 393.06413039945005
+      },
+      "browserRssPeakMB": {
+        "avg": 3357.0260416666665,
+        "stddev": 8.654769360746537,
+        "min": 3350.63671875,
+        "max": 3369.26171875
+      },
+      "jsHeapPeakMB": {
+        "avg": 22.645572662353516,
+        "stddev": 0.005516654580110745,
+        "min": 22.638031005859375,
+        "max": 22.651073455810547
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 1.791,
+        "uploadToReadySec": 2.9109182,
+        "throughputMBps": 387.3580067867277,
+        "browserRssPeakMB": 3351.1796875,
+        "jsHeapPeakMB": 22.638031005859375,
+        "jsHeapUsedAfterMB": 27.343116760253906
+      },
+      {
+        "run": 2,
+        "extractWallSec": 1.765,
+        "uploadToReadySec": 2.8678224,
+        "throughputMBps": 393.06413039945005,
+        "browserRssPeakMB": 3369.26171875,
+        "jsHeapPeakMB": 22.651073455810547,
+        "jsHeapUsedAfterMB": 27.34212875366211
+      },
+      {
+        "run": 3,
+        "extractWallSec": 1.787,
+        "uploadToReadySec": 2.8767595,
+        "throughputMBps": 388.2250644404193,
+        "browserRssPeakMB": 3350.63671875,
+        "jsHeapPeakMB": 22.647613525390625,
+        "jsHeapUsedAfterMB": 27.340167999267578
+      }
+    ]
+  },
+  {
+    "id": "2026-09-08T17:24:02.496Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": "baseline",
+    "git": {
+      "commit": "b1e732f",
+      "branch": "main",
+      "dirty": false
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 3,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 1.885,
+        "stddev": 0.0063770421565696464,
+        "min": 1.88,
+        "max": 1.894
+      },
+      "uploadToReadySec": {
+        "avg": 3.3949021666666663,
+        "stddev": 0.01931739978125642,
+        "min": 3.3681590999999997,
+        "max": 3.4131057999999994
+      },
+      "throughputMBps": {
+        "avg": 368.0456826049085,
+        "stddev": 1.242199104164178,
+        "min": 366.29260303855824,
+        "max": 369.02031391224966
+      },
+      "browserRssPeakMB": {
+        "avg": 3915.59375,
+        "stddev": 63.356773027645296,
+        "min": 3826.046875,
+        "max": 3963.0390625
+      },
+      "jsHeapPeakMB": {
+        "avg": 25.625176747639973,
+        "stddev": 0.7694853391130335,
+        "min": 24.543487548828125,
+        "max": 26.269088745117188
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 1.881,
+        "uploadToReadySec": 3.4034416,
+        "throughputMBps": 368.82413086391773,
+        "browserRssPeakMB": 3963.0390625,
+        "jsHeapPeakMB": 26.06295394897461,
+        "jsHeapUsedAfterMB": 19.737300872802734
+      },
+      {
+        "run": 2,
+        "extractWallSec": 1.88,
+        "uploadToReadySec": 3.4131057999999994,
+        "throughputMBps": 369.02031391224966,
+        "browserRssPeakMB": 3826.046875,
+        "jsHeapPeakMB": 24.543487548828125,
+        "jsHeapUsedAfterMB": 18.30398941040039
+      },
+      {
+        "run": 3,
+        "extractWallSec": 1.894,
+        "uploadToReadySec": 3.3681590999999997,
+        "throughputMBps": 366.29260303855824,
+        "browserRssPeakMB": 3957.6953125,
+        "jsHeapPeakMB": 26.269088745117188,
+        "jsHeapUsedAfterMB": 19.735889434814453
+      }
+    ]
+  },
+  {
+    "id": "2026-09-08T17:31:33.731Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": "optimized-test-1",
+    "git": {
+      "commit": "b1e732f",
+      "branch": "main",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 1,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.978,
+        "stddev": 0,
+        "min": 0.978,
+        "max": 0.978
+      },
+      "uploadToReadySec": {
+        "avg": 2.3756376,
+        "stddev": 0,
+        "min": 2.3756376,
+        "max": 2.3756376
+      },
+      "throughputMBps": {
+        "avg": 709.3642026125044,
+        "stddev": 0,
+        "min": 709.3642026125044,
+        "max": 709.3642026125044
+      },
+      "browserRssPeakMB": {
+        "avg": 4046.09765625,
+        "stddev": 0,
+        "min": 4046.09765625,
+        "max": 4046.09765625
+      },
+      "jsHeapPeakMB": {
+        "avg": 24.442569732666016,
+        "stddev": 0,
+        "min": 24.442569732666016,
+        "max": 24.442569732666016
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.978,
+        "uploadToReadySec": 2.3756376,
+        "throughputMBps": 709.3642026125044,
+        "browserRssPeakMB": 4046.09765625,
+        "jsHeapPeakMB": 24.442569732666016,
+        "jsHeapUsedAfterMB": 29.19796371459961
+      }
+    ]
+  },
+  {
+    "id": "2026-09-08T17:32:57.887Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": "parallel-workers-fast-decompressor",
+    "git": {
+      "commit": "b1e732f",
+      "branch": "main",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 3,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.9623333333333332,
+        "stddev": 0.01918911728616569,
+        "min": 0.939,
+        "max": 0.986
+      },
+      "uploadToReadySec": {
+        "avg": 2.0735128333333335,
+        "stddev": 0.18298392109101336,
+        "min": 1.8681481,
+        "max": 2.3125538
+      },
+      "throughputMBps": {
+        "avg": 721.1992285123065,
+        "stddev": 14.377671699926058,
+        "min": 703.6087121247762,
+        "max": 738.8266135836308
+      },
+      "browserRssPeakMB": {
+        "avg": 3586.78515625,
+        "stddev": 163.55882295394747,
+        "min": 3355.80078125,
+        "max": 3712.85546875
+      },
+      "jsHeapPeakMB": {
+        "avg": 20.710913340250652,
+        "stddev": 2.868491889864862,
+        "min": 17.86672592163086,
+        "max": 24.638065338134766
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.962,
+        "uploadToReadySec": 2.0398366,
+        "throughputMBps": 721.1623598285128,
+        "browserRssPeakMB": 3712.85546875,
+        "jsHeapPeakMB": 19.627948760986328,
+        "jsHeapUsedAfterMB": 28.912395477294922
+      },
+      {
+        "run": 2,
+        "extractWallSec": 0.939,
+        "uploadToReadySec": 1.8681481,
+        "throughputMBps": 738.8266135836308,
+        "browserRssPeakMB": 3355.80078125,
+        "jsHeapPeakMB": 17.86672592163086,
+        "jsHeapUsedAfterMB": 22.768573760986328
+      },
+      {
+        "run": 3,
+        "extractWallSec": 0.986,
+        "uploadToReadySec": 2.3125538,
+        "throughputMBps": 703.6087121247762,
+        "browserRssPeakMB": 3691.69921875,
+        "jsHeapPeakMB": 24.638065338134766,
+        "jsHeapUsedAfterMB": 29.397552490234375
+      }
+    ]
+  },
+  {
+    "id": "2026-09-08T17:35:21.302Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": "zlib-rs-parallel-workers",
+    "git": {
+      "commit": "b1e732f",
+      "branch": "main",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 3,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.763,
+        "stddev": 0.05987208587202105,
+        "min": 0.68,
+        "max": 0.819
+      },
+      "uploadToReadySec": {
+        "avg": 1.8611018,
+        "stddev": 0.008697405692887142,
+        "min": 1.852775,
+        "max": 1.8731052
+      },
+      "throughputMBps": {
+        "avg": 915.1623846955621,
+        "stddev": 75.37261918027087,
+        "min": 847.079597258888,
+        "max": 1020.2326325809254
+      },
+      "browserRssPeakMB": {
+        "avg": 3428.9466145833335,
+        "stddev": 84.14072760297572,
+        "min": 3358.23046875,
+        "max": 3547.18359375
+      },
+      "jsHeapPeakMB": {
+        "avg": 19.390137990315754,
+        "stddev": 0.27878551771336135,
+        "min": 18.998340606689453,
+        "max": 19.624156951904297
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.819,
+        "uploadToReadySec": 1.852775,
+        "throughputMBps": 847.079597258888,
+        "browserRssPeakMB": 3358.23046875,
+        "jsHeapPeakMB": 18.998340606689453,
+        "jsHeapUsedAfterMB": 23.878700256347656
+      },
+      {
+        "run": 2,
+        "extractWallSec": 0.79,
+        "uploadToReadySec": 1.8731052,
+        "throughputMBps": 878.1749242468725,
+        "browserRssPeakMB": 3381.42578125,
+        "jsHeapPeakMB": 19.547916412353516,
+        "jsHeapUsedAfterMB": 25.384479522705078
+      },
+      {
+        "run": 3,
+        "extractWallSec": 0.68,
+        "uploadToReadySec": 1.8574252,
+        "throughputMBps": 1020.2326325809254,
+        "browserRssPeakMB": 3547.18359375,
+        "jsHeapPeakMB": 19.624156951904297,
+        "jsHeapUsedAfterMB": 24.635417938232422
+      }
+    ]
+  },
+  {
+    "id": "2026-09-08T17:36:30.859Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": "optimized-zlib-rs-parallel",
+    "git": {
+      "commit": "b1e732f",
+      "branch": "main",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 3,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.673,
+        "stddev": 0.022759613353482065,
+        "min": 0.642,
+        "max": 0.696
+      },
+      "uploadToReadySec": {
+        "avg": 1.8350629999999999,
+        "stddev": 0.006096208804385644,
+        "min": 1.8306547999999998,
+        "max": 1.8436836000000003
+      },
+      "throughputMBps": {
+        "avg": 1032.0445787831638,
+        "stddev": 35.49841808181856,
+        "min": 996.779008843433,
+        "max": 1080.6202338863384
+      },
+      "browserRssPeakMB": {
+        "avg": 3677.6484375,
+        "stddev": 54.57056312949484,
+        "min": 3603.76953125,
+        "max": 3733.91015625
+      },
+      "jsHeapPeakMB": {
+        "avg": 21.260054270426433,
+        "stddev": 0.647330658339364,
+        "min": 20.80211639404297,
+        "max": 22.175518035888672
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.642,
+        "uploadToReadySec": 1.8308506,
+        "throughputMBps": 1080.6202338863384,
+        "browserRssPeakMB": 3733.91015625,
+        "jsHeapPeakMB": 22.175518035888672,
+        "jsHeapUsedAfterMB": 27.205406188964844
+      },
+      {
+        "run": 2,
+        "extractWallSec": 0.696,
+        "uploadToReadySec": 1.8306547999999998,
+        "throughputMBps": 996.779008843433,
+        "browserRssPeakMB": 3603.76953125,
+        "jsHeapPeakMB": 20.802528381347656,
+        "jsHeapUsedAfterMB": 25.569751739501953
+      },
+      {
+        "run": 3,
+        "extractWallSec": 0.681,
+        "uploadToReadySec": 1.8436836000000003,
+        "throughputMBps": 1018.7344936197198,
+        "browserRssPeakMB": 3695.265625,
+        "jsHeapPeakMB": 20.80211639404297,
+        "jsHeapUsedAfterMB": 25.50733184814453
+      }
+    ]
+  },
+  {
+    "id": "2026-09-08T17:38:42.230Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": null,
+    "git": {
+      "commit": "b1e732f",
+      "branch": "main",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 3,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.6696666666666667,
+        "stddev": 0.006944222218666559,
+        "min": 0.66,
+        "max": 0.676
+      },
+      "uploadToReadySec": {
+        "avg": 1.8121734,
+        "stddev": 0.0023742564099104102,
+        "min": 1.8095653999999999,
+        "max": 1.8153089000000002
+      },
+      "throughputMBps": {
+        "avg": 1036.0875165811813,
+        "stddev": 10.812436459675888,
+        "min": 1026.2695120636527,
+        "max": 1051.1487729621656
+      },
+      "browserRssPeakMB": {
+        "avg": 3745.22265625,
+        "stddev": 39.643293231544064,
+        "min": 3703.88671875,
+        "max": 3798.69140625
+      },
+      "jsHeapPeakMB": {
+        "avg": 22.36211903889974,
+        "stddev": 1.4165025884283362,
+        "min": 20.791912078857422,
+        "max": 24.22451400756836
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.676,
+        "uploadToReadySec": 1.8095653999999999,
+        "throughputMBps": 1026.2695120636527,
+        "browserRssPeakMB": 3733.08984375,
+        "jsHeapPeakMB": 20.791912078857422,
+        "jsHeapUsedAfterMB": 25.55908966064453
+      },
+      {
+        "run": 2,
+        "extractWallSec": 0.66,
+        "uploadToReadySec": 1.8153089000000002,
+        "throughputMBps": 1051.1487729621656,
+        "browserRssPeakMB": 3798.69140625,
+        "jsHeapPeakMB": 24.22451400756836,
+        "jsHeapUsedAfterMB": 25.787216186523438
+      },
+      {
+        "run": 3,
+        "extractWallSec": 0.673,
+        "uploadToReadySec": 1.8116459,
+        "throughputMBps": 1030.8442647177255,
+        "browserRssPeakMB": 3703.88671875,
+        "jsHeapPeakMB": 22.069931030273438,
+        "jsHeapUsedAfterMB": 26.837322235107422
+      }
+    ]
+  },
+  {
+    "id": "2026-09-08T17:40:23.269Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": null,
+    "git": {
+      "commit": "b1e732f",
+      "branch": "main",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 3,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.647,
+        "stddev": 0.011313708498984772,
+        "min": 0.631,
+        "max": 0.655
+      },
+      "uploadToReadySec": {
+        "avg": 1.8269975,
+        "stddev": 0.029639999042285092,
+        "min": 1.7953953,
+        "max": 1.8666474999999998
+      },
+      "throughputMBps": {
+        "avg": 1072.6013077728642,
+        "stddev": 18.9907645254649,
+        "min": 1059.1728093969912,
+        "max": 1099.4583045246106
+      },
+      "browserRssPeakMB": {
+        "avg": 3767.8450520833335,
+        "stddev": 23.787949039463726,
+        "min": 3734.2109375,
+        "max": 3785.26171875
+      },
+      "jsHeapPeakMB": {
+        "avg": 23.88451639811198,
+        "stddev": 0.8122329195596631,
+        "min": 22.77206039428711,
+        "max": 24.68856430053711
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.631,
+        "uploadToReadySec": 1.8189497,
+        "throughputMBps": 1099.4583045246106,
+        "browserRssPeakMB": 3785.26171875,
+        "jsHeapPeakMB": 24.19292449951172,
+        "jsHeapUsedAfterMB": 26.065933227539062
+      },
+      {
+        "run": 2,
+        "extractWallSec": 0.655,
+        "uploadToReadySec": 1.7953953,
+        "throughputMBps": 1059.1728093969912,
+        "browserRssPeakMB": 3784.0625,
+        "jsHeapPeakMB": 22.77206039428711,
+        "jsHeapUsedAfterMB": 25.52203369140625
+      },
+      {
+        "run": 3,
+        "extractWallSec": 0.655,
+        "uploadToReadySec": 1.8666474999999998,
+        "throughputMBps": 1059.1728093969912,
+        "browserRssPeakMB": 3734.2109375,
+        "jsHeapPeakMB": 24.68856430053711,
+        "jsHeapUsedAfterMB": 18.387943267822266
+      }
+    ]
+  },
+  {
+    "id": "2026-09-08T17:45:53.680Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": null,
+    "git": {
+      "commit": "cae0b52",
+      "branch": "main",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 3,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.7323333333333334,
+        "stddev": 0.025824191930995444,
+        "min": 0.697,
+        "max": 0.758
+      },
+      "uploadToReadySec": {
+        "avg": 1.8989760999999998,
+        "stddev": 0.00519942356869166,
+        "min": 1.8949152,
+        "max": 1.9063153
+      },
+      "throughputMBps": {
+        "avg": 948.5270885247564,
+        "stddev": 34.07430879619071,
+        "min": 915.2482719723341,
+        "max": 995.3489098350493
+      },
+      "browserRssPeakMB": {
+        "avg": 3623.6236979166665,
+        "stddev": 141.06489697592042,
+        "min": 3482.7578125,
+        "max": 3816.39453125
+      },
+      "jsHeapPeakMB": {
+        "avg": 20.47879155476888,
+        "stddev": 2.3958856466001657,
+        "min": 17.571914672851562,
+        "max": 23.439861297607422
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.758,
+        "uploadToReadySec": 1.8949152,
+        "throughputMBps": 915.2482719723341,
+        "browserRssPeakMB": 3816.39453125,
+        "jsHeapPeakMB": 17.571914672851562,
+        "jsHeapUsedAfterMB": 23.61145782470703
+      },
+      {
+        "run": 2,
+        "extractWallSec": 0.697,
+        "uploadToReadySec": 1.9063153,
+        "throughputMBps": 995.3489098350493,
+        "browserRssPeakMB": 3482.7578125,
+        "jsHeapPeakMB": 23.439861297607422,
+        "jsHeapUsedAfterMB": 28.56578826904297
+      },
+      {
+        "run": 3,
+        "extractWallSec": 0.742,
+        "uploadToReadySec": 1.8956978,
+        "throughputMBps": 934.9840837668859,
+        "browserRssPeakMB": 3571.71875,
+        "jsHeapPeakMB": 20.424598693847656,
+        "jsHeapUsedAfterMB": 25.756053924560547
+      }
+    ]
+  },
+  {
+    "id": "2026-09-08T17:48:53.274Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": null,
+    "git": {
+      "commit": "fff95cc",
+      "branch": "main",
+      "dirty": false
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 3,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.6556666666666667,
+        "stddev": 0.014704496666741864,
+        "min": 0.638,
+        "max": 0.674
+      },
+      "uploadToReadySec": {
+        "avg": 1.8428476666666667,
+        "stddev": 0.00669547145481347,
+        "min": 1.8337933000000002,
+        "max": 1.8497744000000003
+      },
+      "throughputMBps": {
+        "avg": 1058.6276379867052,
+        "stddev": 23.714382032283687,
+        "min": 1029.3148221884708,
+        "max": 1087.395282374654
+      },
+      "browserRssPeakMB": {
+        "avg": 3708.9388020833335,
+        "stddev": 59.01494019855938,
+        "min": 3625.48046875,
+        "max": 3751.0859375
+      },
+      "jsHeapPeakMB": {
+        "avg": 21.707875569661457,
+        "stddev": 0.7637664482390204,
+        "min": 20.816150665283203,
+        "max": 22.681591033935547
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.674,
+        "uploadToReadySec": 1.8337933000000002,
+        "throughputMBps": 1029.3148221884708,
+        "browserRssPeakMB": 3625.48046875,
+        "jsHeapPeakMB": 20.816150665283203,
+        "jsHeapUsedAfterMB": 25.55154800415039
+      },
+      {
+        "run": 2,
+        "extractWallSec": 0.655,
+        "uploadToReadySec": 1.8497744000000003,
+        "throughputMBps": 1059.1728093969912,
+        "browserRssPeakMB": 3751.0859375,
+        "jsHeapPeakMB": 21.625885009765625,
+        "jsHeapUsedAfterMB": 26.117656707763672
+      },
+      {
+        "run": 3,
+        "extractWallSec": 0.638,
+        "uploadToReadySec": 1.8449752999999998,
+        "throughputMBps": 1087.395282374654,
+        "browserRssPeakMB": 3750.25,
+        "jsHeapPeakMB": 22.681591033935547,
+        "jsHeapUsedAfterMB": 26.901611328125
+      }
+    ]
+  },
+  {
+    "id": "2026-09-09T03:30:52.076Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": null,
+    "git": {
+      "commit": "fff95cc",
+      "branch": "main",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 3,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.7113333333333333,
+        "stddev": 0.002624669291337273,
+        "min": 0.709,
+        "max": 0.715
+      },
+      "uploadToReadySec": {
+        "avg": 1.8384162999999998,
+        "stddev": 0.012733013888575756,
+        "min": 1.8233765000000002,
+        "max": 1.8545121999999998
+      },
+      "throughputMBps": {
+        "avg": 975.3059234618477,
+        "stddev": 3.5903218107631396,
+        "min": 970.291175041999,
+        "max": 978.5023838575872
+      },
+      "browserRssPeakMB": {
+        "avg": 3648.14453125,
+        "stddev": 10.496599403602747,
+        "min": 3640.203125,
+        "max": 3662.9765625
+      },
+      "jsHeapPeakMB": {
+        "avg": 22.255135854085285,
+        "stddev": 1.0741618736940846,
+        "min": 20.790409088134766,
+        "max": 23.336307525634766
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.715,
+        "uploadToReadySec": 1.8545121999999998,
+        "throughputMBps": 970.291175041999,
+        "browserRssPeakMB": 3640.203125,
+        "jsHeapPeakMB": 22.638690948486328,
+        "jsHeapUsedAfterMB": 27.403518676757812
+      },
+      {
+        "run": 2,
+        "extractWallSec": 0.71,
+        "uploadToReadySec": 1.8373602,
+        "throughputMBps": 977.1242114859568,
+        "browserRssPeakMB": 3641.25390625,
+        "jsHeapPeakMB": 23.336307525634766,
+        "jsHeapUsedAfterMB": 28.133625030517578
+      },
+      {
+        "run": 3,
+        "extractWallSec": 0.709,
+        "uploadToReadySec": 1.8233765000000002,
+        "throughputMBps": 978.5023838575872,
+        "browserRssPeakMB": 3662.9765625,
+        "jsHeapPeakMB": 20.790409088134766,
+        "jsHeapUsedAfterMB": 25.558406829833984
+      }
+    ]
+  },
+  {
+    "id": "2026-09-09T03:34:17.399Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": "timing-test",
+    "git": {
+      "commit": "fff95cc",
+      "branch": "main",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 1,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.637,
+        "stddev": 0,
+        "min": 0.637,
+        "max": 0.637
+      },
+      "uploadToReadySec": {
+        "avg": 1.8368225999999999,
+        "stddev": 0,
+        "min": 1.8368225999999999,
+        "max": 1.8368225999999999
+      },
+      "throughputMBps": {
+        "avg": 1089.102339332856,
+        "stddev": 0,
+        "min": 1089.102339332856,
+        "max": 1089.102339332856
+      },
+      "browserRssPeakMB": {
+        "avg": 3723.41796875,
+        "stddev": 0,
+        "min": 3723.41796875,
+        "max": 3723.41796875
+      },
+      "jsHeapPeakMB": {
+        "avg": 20.560794830322266,
+        "stddev": 0,
+        "min": 20.560794830322266,
+        "max": 20.560794830322266
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.637,
+        "uploadToReadySec": 1.8368225999999999,
+        "throughputMBps": 1089.102339332856,
+        "browserRssPeakMB": 3723.41796875,
+        "jsHeapPeakMB": 20.560794830322266,
+        "jsHeapUsedAfterMB": 25.332725524902344
+      }
+    ]
+  },
+  {
+    "id": "2026-09-09T14:07:38.223Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": "worker-file-and-pool-term",
+    "git": {
+      "commit": "fff95cc",
+      "branch": "main",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 1,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.654,
+        "stddev": 0,
+        "min": 0.654,
+        "max": 0.654
+      },
+      "uploadToReadySec": {
+        "avg": 1.8220562000000002,
+        "stddev": 0,
+        "min": 1.8220562000000002,
+        "max": 1.8220562000000002
+      },
+      "throughputMBps": {
+        "avg": 1060.792339686589,
+        "stddev": 0,
+        "min": 1060.792339686589,
+        "max": 1060.792339686589
+      },
+      "browserRssPeakMB": {
+        "avg": 2498.70703125,
+        "stddev": 0,
+        "min": 2498.70703125,
+        "max": 2498.70703125
+      },
+      "jsHeapPeakMB": {
+        "avg": 21.089366912841797,
+        "stddev": 0,
+        "min": 21.089366912841797,
+        "max": 21.089366912841797
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.654,
+        "uploadToReadySec": 1.8220562000000002,
+        "throughputMBps": 1060.792339686589,
+        "browserRssPeakMB": 2498.70703125,
+        "jsHeapPeakMB": 21.089366912841797,
+        "jsHeapUsedAfterMB": 25.852924346923828
+      }
+    ]
+  },
+  {
+    "id": "2026-09-09T14:09:17.758Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": "eager-parser-dispatch",
+    "git": {
+      "commit": "fff95cc",
+      "branch": "main",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 1,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.646,
+        "stddev": 0,
+        "min": 0.646,
+        "max": 0.646
+      },
+      "uploadToReadySec": {
+        "avg": 1.8121958000000002,
+        "stddev": 0,
+        "min": 1.8121958000000002,
+        "max": 1.8121958000000002
+      },
+      "throughputMBps": {
+        "avg": 1073.92908692729,
+        "stddev": 0,
+        "min": 1073.92908692729,
+        "max": 1073.92908692729
+      },
+      "browserRssPeakMB": {
+        "avg": 2477.58984375,
+        "stddev": 0,
+        "min": 2477.58984375,
+        "max": 2477.58984375
+      },
+      "jsHeapPeakMB": {
+        "avg": 22.798301696777344,
+        "stddev": 0,
+        "min": 22.798301696777344,
+        "max": 22.798301696777344
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.646,
+        "uploadToReadySec": 1.8121958000000002,
+        "throughputMBps": 1073.92908692729,
+        "browserRssPeakMB": 2477.58984375,
+        "jsHeapPeakMB": 22.798301696777344,
+        "jsHeapUsedAfterMB": 26.123924255371094
+      }
+    ]
+  },
+  {
+    "id": "2026-09-09T14:11:36.375Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": "tail-cd-and-concurrent-blobs",
+    "git": {
+      "commit": "fff95cc",
+      "branch": "main",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 1,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.647,
+        "stddev": 0,
+        "min": 0.647,
+        "max": 0.647
+      },
+      "uploadToReadySec": {
+        "avg": 1.8173094,
+        "stddev": 0,
+        "min": 1.8173094,
+        "max": 1.8173094
+      },
+      "throughputMBps": {
+        "avg": 1072.2692274420854,
+        "stddev": 0,
+        "min": 1072.2692274420854,
+        "max": 1072.2692274420854
+      },
+      "browserRssPeakMB": {
+        "avg": 2486.59765625,
+        "stddev": 0,
+        "min": 2486.59765625,
+        "max": 2486.59765625
+      },
+      "jsHeapPeakMB": {
+        "avg": 23.219684600830078,
+        "stddev": 0,
+        "min": 23.219684600830078,
+        "max": 23.219684600830078
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.647,
+        "uploadToReadySec": 1.8173094,
+        "throughputMBps": 1072.2692274420854,
+        "browserRssPeakMB": 2486.59765625,
+        "jsHeapPeakMB": 23.219684600830078,
+        "jsHeapUsedAfterMB": 26.152050018310547
+      }
+    ]
+  },
+  {
+    "id": "2026-09-09T14:12:37.835Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": "measure-dec-vs-slice",
+    "git": {
+      "commit": "fff95cc",
+      "branch": "main",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 1,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.651,
+        "stddev": 0,
+        "min": 0.651,
+        "max": 0.651
+      },
+      "uploadToReadySec": {
+        "avg": 1.8443367999999998,
+        "stddev": 0,
+        "min": 1.8443367999999998,
+        "max": 1.8443367999999998
+      },
+      "throughputMBps": {
+        "avg": 1065.6807836482785,
+        "stddev": 0,
+        "min": 1065.6807836482785,
+        "max": 1065.6807836482785
+      },
+      "browserRssPeakMB": {
+        "avg": 2473.90234375,
+        "stddev": 0,
+        "min": 2473.90234375,
+        "max": 2473.90234375
+      },
+      "jsHeapPeakMB": {
+        "avg": 20.799076080322266,
+        "stddev": 0,
+        "min": 20.799076080322266,
+        "max": 20.799076080322266
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.651,
+        "uploadToReadySec": 1.8443367999999998,
+        "throughputMBps": 1065.6807836482785,
+        "browserRssPeakMB": 2473.90234375,
+        "jsHeapPeakMB": 20.799076080322266,
+        "jsHeapUsedAfterMB": 25.566627502441406
+      }
+    ]
+  },
+  {
+    "id": "2026-09-09T14:13:40.909Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": "zero-copy-file-from-wasm-view",
+    "git": {
+      "commit": "fff95cc",
+      "branch": "main",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 1,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.533,
+        "stddev": 0,
+        "min": 0.533,
+        "max": 0.533
+      },
+      "uploadToReadySec": {
+        "avg": 1.3805340000000001,
+        "stddev": 0,
+        "min": 1.3805340000000001,
+        "max": 1.3805340000000001
+      },
+      "throughputMBps": {
+        "avg": 1301.610112861218,
+        "stddev": 0,
+        "min": 1301.610112861218,
+        "max": 1301.610112861218
+      },
+      "browserRssPeakMB": {
+        "avg": 2480.04296875,
+        "stddev": 0,
+        "min": 2480.04296875,
+        "max": 2480.04296875
+      },
+      "jsHeapPeakMB": {
+        "avg": 17.26801300048828,
+        "stddev": 0,
+        "min": 17.26801300048828,
+        "max": 17.26801300048828
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.533,
+        "uploadToReadySec": 1.3805340000000001,
+        "throughputMBps": 1301.610112861218,
+        "browserRssPeakMB": 2480.04296875,
+        "jsHeapPeakMB": 17.26801300048828,
+        "jsHeapUsedAfterMB": 21.995376586914062
+      }
+    ]
+  },
+  {
+    "id": "2026-09-09T14:13:54.731Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": "verified-3-runs",
+    "git": {
+      "commit": "fff95cc",
+      "branch": "main",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 3,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.5423333333333333,
+        "stddev": 0.01108552609887727,
+        "min": 0.534,
+        "max": 0.558
+      },
+      "uploadToReadySec": {
+        "avg": 1.4241815333333336,
+        "stddev": 0.027617471226783652,
+        "min": 1.3933457,
+        "max": 1.4603588
+      },
+      "throughputMBps": {
+        "avg": 1279.7370563310067,
+        "stddev": 25.78802002072188,
+        "min": 1243.2942475896582,
+        "max": 1299.1726407397553
+      },
+      "browserRssPeakMB": {
+        "avg": 2495.5651041666665,
+        "stddev": 13.088337906914752,
+        "min": 2477.06640625,
+        "max": 2505.3671875
+      },
+      "jsHeapPeakMB": {
+        "avg": 17.470423380533855,
+        "stddev": 0.3861945732971794,
+        "min": 17.18152618408203,
+        "max": 18.016273498535156
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.558,
+        "uploadToReadySec": 1.4188401000000002,
+        "throughputMBps": 1243.2942475896582,
+        "browserRssPeakMB": 2505.3671875,
+        "jsHeapPeakMB": 18.016273498535156,
+        "jsHeapUsedAfterMB": 22.459800720214844
+      },
+      {
+        "run": 2,
+        "extractWallSec": 0.535,
+        "uploadToReadySec": 1.4603588,
+        "throughputMBps": 1296.744280663606,
+        "browserRssPeakMB": 2504.26171875,
+        "jsHeapPeakMB": 17.18152618408203,
+        "jsHeapUsedAfterMB": 21.664146423339844
+      },
+      {
+        "run": 3,
+        "extractWallSec": 0.534,
+        "uploadToReadySec": 1.3933457,
+        "throughputMBps": 1299.1726407397553,
+        "browserRssPeakMB": 2477.06640625,
+        "jsHeapPeakMB": 17.213470458984375,
+        "jsHeapUsedAfterMB": 21.940818786621094
+      }
+    ]
+  },
+  {
+    "id": "2026-09-09T14:15:08.441Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": "final-optimized-pipeline",
+    "git": {
+      "commit": "fff95cc",
+      "branch": "main",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 3,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.5406666666666666,
+        "stddev": 0.006944222218666559,
+        "min": 0.532,
+        "max": 0.549
+      },
+      "uploadToReadySec": {
+        "avg": 1.4255399999999998,
+        "stddev": 0.016995788509117867,
+        "min": 1.4111976,
+        "max": 1.4494146999999997
+      },
+      "throughputMBps": {
+        "avg": 1283.3651708174896,
+        "stddev": 16.50055702743397,
+        "min": 1263.676120500964,
+        "max": 1304.0567484117091
+      },
+      "browserRssPeakMB": {
+        "avg": 2477.0546875,
+        "stddev": 0.9782849393331381,
+        "min": 2475.7109375,
+        "max": 2478.01171875
+      },
+      "jsHeapPeakMB": {
+        "avg": 17.22521464029948,
+        "stddev": 0.01575771125456778,
+        "min": 17.20815658569336,
+        "max": 17.24616241455078
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.532,
+        "uploadToReadySec": 1.4160077,
+        "throughputMBps": 1304.0567484117091,
+        "browserRssPeakMB": 2477.44140625,
+        "jsHeapPeakMB": 17.20815658569336,
+        "jsHeapUsedAfterMB": 21.934967041015625
+      },
+      {
+        "run": 2,
+        "extractWallSec": 0.541,
+        "uploadToReadySec": 1.4494146999999997,
+        "throughputMBps": 1282.3626435397953,
+        "browserRssPeakMB": 2475.7109375,
+        "jsHeapPeakMB": 17.221324920654297,
+        "jsHeapUsedAfterMB": 22.324878692626953
+      },
+      {
+        "run": 3,
+        "extractWallSec": 0.549,
+        "uploadToReadySec": 1.4111976,
+        "throughputMBps": 1263.676120500964,
+        "browserRssPeakMB": 2478.01171875,
+        "jsHeapPeakMB": 17.24616241455078,
+        "jsHeapUsedAfterMB": 21.695632934570312
+      }
+    ]
+  },
+  {
+    "id": "2026-09-09T14:16:53.037Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": null,
+    "git": {
+      "commit": "fff95cc",
+      "branch": "main",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 3,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.5253333333333333,
+        "stddev": 0.027788886667555135,
+        "min": 0.487,
+        "max": 0.552
+      },
+      "uploadToReadySec": {
+        "avg": 1.3814767333333335,
+        "stddev": 0.017766475328800803,
+        "min": 1.3572746,
+        "max": 1.3994228
+      },
+      "throughputMBps": {
+        "avg": 1324.4259379236112,
+        "stddev": 72.23783398977339,
+        "min": 1256.8083154982414,
+        "max": 1424.5548052464667
+      },
+      "browserRssPeakMB": {
+        "avg": 2481.3528645833335,
+        "stddev": 3.4038739642368845,
+        "min": 2476.54296875,
+        "max": 2483.92578125
+      },
+      "jsHeapPeakMB": {
+        "avg": 17.430243174235027,
+        "stddev": 0.3159148870479072,
+        "min": 17.140522003173828,
+        "max": 17.86963653564453
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.487,
+        "uploadToReadySec": 1.3572746,
+        "throughputMBps": 1424.5548052464667,
+        "browserRssPeakMB": 2483.58984375,
+        "jsHeapPeakMB": 17.86963653564453,
+        "jsHeapUsedAfterMB": 22.491989135742188
+      },
+      {
+        "run": 2,
+        "extractWallSec": 0.537,
+        "uploadToReadySec": 1.3994228,
+        "throughputMBps": 1291.9146930261252,
+        "browserRssPeakMB": 2476.54296875,
+        "jsHeapPeakMB": 17.28057098388672,
+        "jsHeapUsedAfterMB": 21.72800064086914
+      },
+      {
+        "run": 3,
+        "extractWallSec": 0.552,
+        "uploadToReadySec": 1.3877327999999998,
+        "throughputMBps": 1256.8083154982414,
+        "browserRssPeakMB": 2483.92578125,
+        "jsHeapPeakMB": 17.140522003173828,
+        "jsHeapUsedAfterMB": 21.590126037597656
+      }
+    ]
+  },
+  {
+    "id": "2026-09-09T14:50:13.537Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": null,
+    "git": {
+      "commit": "a032741",
+      "branch": "main",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 3,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.525,
+        "stddev": 0.02255363976538305,
+        "min": 0.496,
+        "max": 0.551
+      },
+      "uploadToReadySec": {
+        "avg": 1.3168601333333336,
+        "stddev": 0.006324006580395865,
+        "min": 1.3117137000000003,
+        "max": 1.3257678000000004
+      },
+      "throughputMBps": {
+        "avg": 1323.9104230232062,
+        "stddev": 57.43301521871219,
+        "min": 1259.0892743285467,
+        "max": 1398.7060285383654
+      },
+      "browserRssPeakMB": {
+        "avg": 1835.2942708333333,
+        "stddev": 11.364896019987992,
+        "min": 1825.6953125,
+        "max": 1851.2578125
+      },
+      "jsHeapPeakMB": {
+        "avg": 19.168917338053387,
+        "stddev": 0.26778518499052567,
+        "min": 18.790225982666016,
+        "max": 19.36109161376953
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.496,
+        "uploadToReadySec": 1.3257678000000004,
+        "throughputMBps": 1398.7060285383654,
+        "browserRssPeakMB": 1828.9296875,
+        "jsHeapPeakMB": 19.36109161376953,
+        "jsHeapUsedAfterMB": 21.31789779663086
+      },
+      {
+        "run": 2,
+        "extractWallSec": 0.551,
+        "uploadToReadySec": 1.3130989,
+        "throughputMBps": 1259.0892743285467,
+        "browserRssPeakMB": 1851.2578125,
+        "jsHeapPeakMB": 18.790225982666016,
+        "jsHeapUsedAfterMB": 20.49134063720703
+      },
+      {
+        "run": 3,
+        "extractWallSec": 0.528,
+        "uploadToReadySec": 1.3117137000000003,
+        "throughputMBps": 1313.935966202707,
+        "browserRssPeakMB": 1825.6953125,
+        "jsHeapPeakMB": 19.35543441772461,
+        "jsHeapUsedAfterMB": 21.057571411132812
+      }
+    ]
+  },
+  {
+    "id": "2026-09-09T15:01:55.664Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": null,
+    "git": {
+      "commit": "3dae9f9",
+      "branch": "main",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 3,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.5459999999999999,
+        "stddev": 0.022045407685048576,
+        "min": 0.519,
+        "max": 0.573
+      },
+      "uploadToReadySec": {
+        "avg": 1.3383635666666667,
+        "stddev": 0.012886124397281791,
+        "min": 1.3216539,
+        "max": 1.3530167
+      },
+      "throughputMBps": {
+        "avg": 1272.6958855344892,
+        "stddev": 51.44950571453276,
+        "min": 1210.7472777574683,
+        "max": 1336.7209829576673
+      },
+      "browserRssPeakMB": {
+        "avg": 1679.7421875,
+        "stddev": 6.8674326546589475,
+        "min": 1671.26953125,
+        "max": 1688.08984375
+      },
+      "jsHeapPeakMB": {
+        "avg": 19.94860076904297,
+        "stddev": 1.417660969482859,
+        "min": 18.106796264648438,
+        "max": 21.555404663085938
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.546,
+        "uploadToReadySec": 1.3216539,
+        "throughputMBps": 1270.6193958883318,
+        "browserRssPeakMB": 1679.8671875,
+        "jsHeapPeakMB": 21.555404663085938,
+        "jsHeapUsedAfterMB": 18.677471160888672
+      },
+      {
+        "run": 2,
+        "extractWallSec": 0.519,
+        "uploadToReadySec": 1.3404200999999998,
+        "throughputMBps": 1336.7209829576673,
+        "browserRssPeakMB": 1671.26953125,
+        "jsHeapPeakMB": 20.18360137939453,
+        "jsHeapUsedAfterMB": 18.986957550048828
+      },
+      {
+        "run": 3,
+        "extractWallSec": 0.573,
+        "uploadToReadySec": 1.3530167,
+        "throughputMBps": 1210.7472777574683,
+        "browserRssPeakMB": 1688.08984375,
+        "jsHeapPeakMB": 18.106796264648438,
+        "jsHeapUsedAfterMB": 20.010456085205078
+      }
+    ]
+  },
+  {
+    "id": "2026-09-09T15:04:20.133Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": null,
+    "git": {
+      "commit": "3dae9f9",
+      "branch": "main",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 3,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.5456666666666666,
+        "stddev": 0.005436502143433369,
+        "min": 0.538,
+        "max": 0.55
+      },
+      "uploadToReadySec": {
+        "avg": 1.343309033333333,
+        "stddev": 0.009810773721555094,
+        "min": 1.3355713999999999,
+        "max": 1.3571514999999998
+      },
+      "throughputMBps": {
+        "avg": 1271.5226708853297,
+        "stddev": 12.755875211044405,
+        "min": 1261.3785275545986,
+        "max": 1289.513364600426
+      },
+      "browserRssPeakMB": {
+        "avg": 1677.0403645833333,
+        "stddev": 2.0636694062242054,
+        "min": 1674.84765625,
+        "max": 1679.8046875
+      },
+      "jsHeapPeakMB": {
+        "avg": 19.359167734781902,
+        "stddev": 1.5157696070316728,
+        "min": 17.517192840576172,
+        "max": 21.229724884033203
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.538,
+        "uploadToReadySec": 1.3571514999999998,
+        "throughputMBps": 1289.513364600426,
+        "browserRssPeakMB": 1674.84765625,
+        "jsHeapPeakMB": 19.330585479736328,
+        "jsHeapUsedAfterMB": 17.845230102539062
+      },
+      {
+        "run": 2,
+        "extractWallSec": 0.55,
+        "uploadToReadySec": 1.3355713999999999,
+        "throughputMBps": 1261.3785275545986,
+        "browserRssPeakMB": 1676.46875,
+        "jsHeapPeakMB": 17.517192840576172,
+        "jsHeapUsedAfterMB": 19.318546295166016
+      },
+      {
+        "run": 3,
+        "extractWallSec": 0.549,
+        "uploadToReadySec": 1.3372041999999997,
+        "throughputMBps": 1263.676120500964,
+        "browserRssPeakMB": 1679.8046875,
+        "jsHeapPeakMB": 21.229724884033203,
+        "jsHeapUsedAfterMB": 17.820262908935547
+      }
+    ]
+  },
+  {
+    "id": "2026-09-09T15:11:16.433Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": null,
+    "git": {
+      "commit": "3dae9f9",
+      "branch": "main",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 3,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.5336666666666666,
+        "stddev": 0.009741092797468313,
+        "min": 0.524,
+        "max": 0.547
+      },
+      "uploadToReadySec": {
+        "avg": 1.3285458666666665,
+        "stddev": 0.008519587132928313,
+        "min": 1.3165081999999997,
+        "max": 1.3350074
+      },
+      "throughputMBps": {
+        "avg": 1300.4134125099959,
+        "stddev": 23.519975690220303,
+        "min": 1268.2965085101082,
+        "max": 1323.966011746239
+      },
+      "browserRssPeakMB": {
+        "avg": 1674.015625,
+        "stddev": 4.081208175592865,
+        "min": 1670.609375,
+        "max": 1679.75390625
+      },
+      "jsHeapPeakMB": {
+        "avg": 20.698628743489582,
+        "stddev": 0.911966109985492,
+        "min": 19.90196990966797,
+        "max": 21.975322723388672
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.53,
+        "uploadToReadySec": 1.3165081999999997,
+        "throughputMBps": 1308.97771727364,
+        "browserRssPeakMB": 1679.75390625,
+        "jsHeapPeakMB": 20.21859359741211,
+        "jsHeapUsedAfterMB": 18.686885833740234
+      },
+      {
+        "run": 2,
+        "extractWallSec": 0.524,
+        "uploadToReadySec": 1.3350074,
+        "throughputMBps": 1323.966011746239,
+        "browserRssPeakMB": 1670.609375,
+        "jsHeapPeakMB": 19.90196990966797,
+        "jsHeapUsedAfterMB": 18.271854400634766
+      },
+      {
+        "run": 3,
+        "extractWallSec": 0.547,
+        "uploadToReadySec": 1.3341219999999998,
+        "throughputMBps": 1268.2965085101082,
+        "browserRssPeakMB": 1671.68359375,
+        "jsHeapPeakMB": 21.975322723388672,
+        "jsHeapUsedAfterMB": 20.00729751586914
+      }
+    ]
+  },
+  {
+    "id": "2026-09-09T15:11:34.920Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": null,
+    "git": {
+      "commit": "3dae9f9",
+      "branch": "main",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 3,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.5113333333333333,
+        "stddev": 0.010208928554075711,
+        "min": 0.497,
+        "max": 0.52
+      },
+      "uploadToReadySec": {
+        "avg": 1.1111372666666668,
+        "stddev": 0.15977037970108515,
+        "min": 0.9967389999999999,
+        "max": 1.3370807000000002
+      },
+      "throughputMBps": {
+        "avg": 1357.3113823223237,
+        "stddev": 27.462894745136566,
+        "min": 1334.1503656827485,
+        "max": 1395.891730694224
+      },
+      "browserRssPeakMB": {
+        "avg": 1679.2877604166667,
+        "stddev": 3.245631224151284,
+        "min": 1676.4140625,
+        "max": 1683.82421875
+      },
+      "jsHeapPeakMB": {
+        "avg": 19.689416249593098,
+        "stddev": 0.25694974541562954,
+        "min": 19.326129913330078,
+        "max": 19.878273010253906
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.517,
+        "uploadToReadySec": 1.3370807000000002,
+        "throughputMBps": 1341.8920505899987,
+        "browserRssPeakMB": 1677.625,
+        "jsHeapPeakMB": 19.326129913330078,
+        "jsHeapUsedAfterMB": 17.584369659423828
+      },
+      {
+        "run": 2,
+        "extractWallSec": 0.497,
+        "uploadToReadySec": 0.9967389999999999,
+        "throughputMBps": 1395.891730694224,
+        "browserRssPeakMB": 1676.4140625,
+        "jsHeapPeakMB": 19.878273010253906,
+        "jsHeapUsedAfterMB": 19.04755401611328
+      },
+      {
+        "run": 3,
+        "extractWallSec": 0.52,
+        "uploadToReadySec": 0.9995921000000001,
+        "throughputMBps": 1334.1503656827485,
+        "browserRssPeakMB": 1683.82421875,
+        "jsHeapPeakMB": 19.863845825195312,
+        "jsHeapUsedAfterMB": 19.33907699584961
+      }
+    ]
+  },
+  {
+    "id": "2026-09-09T16:02:23.455Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": null,
+    "git": {
+      "commit": "c6dcd87",
+      "branch": "main",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 3,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.5043333333333333,
+        "stddev": 0.00047140452079103207,
+        "min": 0.504,
+        "max": 0.505
+      },
+      "uploadToReadySec": {
+        "avg": 1.0079843333333331,
+        "stddev": 0.0027434079807583597,
+        "min": 1.0058227,
+        "max": 1.0118553
+      },
+      "throughputMBps": {
+        "avg": 1375.59576181926,
+        "stddev": 1.2849314284727582,
+        "min": 1373.7785943663946,
+        "max": 1376.504345545693
+      },
+      "browserRssPeakMB": {
+        "avg": 1684.2421875,
+        "stddev": 0.2434652115699318,
+        "min": 1683.921875,
+        "max": 1684.51171875
+      },
+      "jsHeapPeakMB": {
+        "avg": 19.867499033610027,
+        "stddev": 0.007143028750469469,
+        "min": 19.860687255859375,
+        "max": 19.877365112304688
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.504,
+        "uploadToReadySec": 1.0058227,
+        "throughputMBps": 1376.504345545693,
+        "browserRssPeakMB": 1684.29296875,
+        "jsHeapPeakMB": 19.860687255859375,
+        "jsHeapUsedAfterMB": 19.069164276123047
+      },
+      {
+        "run": 2,
+        "extractWallSec": 0.505,
+        "uploadToReadySec": 1.006275,
+        "throughputMBps": 1373.7785943663946,
+        "browserRssPeakMB": 1683.921875,
+        "jsHeapPeakMB": 19.864444732666016,
+        "jsHeapUsedAfterMB": 19.383602142333984
+      },
+      {
+        "run": 3,
+        "extractWallSec": 0.504,
+        "uploadToReadySec": 1.0118553,
+        "throughputMBps": 1376.504345545693,
+        "browserRssPeakMB": 1684.51171875,
+        "jsHeapPeakMB": 19.877365112304688,
+        "jsHeapUsedAfterMB": 19.3104248046875
+      }
+    ]
+  },
+  {
+    "id": "2026-09-09T16:14:51.844Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": null,
+    "git": {
+      "commit": "c6dcd87",
+      "branch": "main",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 1,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.581,
+        "stddev": 0,
+        "min": 0.581,
+        "max": 0.581
+      },
+      "uploadToReadySec": {
+        "avg": 1.3327312999999998,
+        "stddev": 0,
+        "min": 1.3327312999999998,
+        "max": 1.3327312999999998
+      },
+      "throughputMBps": {
+        "avg": 1194.0760587866255,
+        "stddev": 0,
+        "min": 1194.0760587866255,
+        "max": 1194.0760587866255
+      },
+      "browserRssPeakMB": {
+        "avg": 1693.41015625,
+        "stddev": 0,
+        "min": 1693.41015625,
+        "max": 1693.41015625
+      },
+      "jsHeapPeakMB": {
+        "avg": 19.243610382080078,
+        "stddev": 0,
+        "min": 19.243610382080078,
+        "max": 19.243610382080078
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.581,
+        "uploadToReadySec": 1.3327312999999998,
+        "throughputMBps": 1194.0760587866255,
+        "browserRssPeakMB": 1693.41015625,
+        "jsHeapPeakMB": 19.243610382080078,
+        "jsHeapUsedAfterMB": 19.78653335571289
+      }
+    ]
+  },
+  {
+    "id": "2026-09-09T16:19:31.808Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": null,
+    "git": {
+      "commit": "c6dcd87",
+      "branch": "main",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 3,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.5569999999999999,
+        "stddev": 0.011313708498984719,
+        "min": 0.549,
+        "max": 0.573
+      },
+      "uploadToReadySec": {
+        "avg": 1.3266905666666666,
+        "stddev": 0.00857934456950069,
+        "min": 1.3155963000000002,
+        "max": 1.3364916
+      },
+      "throughputMBps": {
+        "avg": 1246.0331729197987,
+        "stddev": 24.950895749521514,
+        "min": 1210.7472777574683,
+        "max": 1263.676120500964
+      },
+      "browserRssPeakMB": {
+        "avg": 1686.2421875,
+        "stddev": 0.7287084683884507,
+        "min": 1685.4609375,
+        "max": 1687.21484375
+      },
+      "jsHeapPeakMB": {
+        "avg": 19.920814514160156,
+        "stddev": 1.4150818562224852,
+        "min": 18.464683532714844,
+        "max": 21.837764739990234
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.549,
+        "uploadToReadySec": 1.3155963000000002,
+        "throughputMBps": 1263.676120500964,
+        "browserRssPeakMB": 1685.4609375,
+        "jsHeapPeakMB": 19.45999526977539,
+        "jsHeapUsedAfterMB": 21.10287857055664
+      },
+      {
+        "run": 2,
+        "extractWallSec": 0.573,
+        "uploadToReadySec": 1.3364916,
+        "throughputMBps": 1210.7472777574683,
+        "browserRssPeakMB": 1686.05078125,
+        "jsHeapPeakMB": 18.464683532714844,
+        "jsHeapUsedAfterMB": 19.755306243896484
+      },
+      {
+        "run": 3,
+        "extractWallSec": 0.549,
+        "uploadToReadySec": 1.3279838,
+        "throughputMBps": 1263.676120500964,
+        "browserRssPeakMB": 1687.21484375,
+        "jsHeapPeakMB": 21.837764739990234,
+        "jsHeapUsedAfterMB": 19.738739013671875
+      }
+    ]
+  },
+  {
+    "id": "2026-09-09T16:19:53.834Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": null,
+    "git": {
+      "commit": "c6dcd87",
+      "branch": "main",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 3,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.5236666666666667,
+        "stddev": 0.008993825042154702,
+        "min": 0.513,
+        "max": 0.535
+      },
+      "uploadToReadySec": {
+        "avg": 1.1980602666666667,
+        "stddev": 0.13425223195051753,
+        "min": 1.0082815,
+        "max": 1.2977981
+      },
+      "throughputMBps": {
+        "avg": 1325.1989742269823,
+        "stddev": 22.7216008525098,
+        "min": 1296.744280663606,
+        "max": 1352.3551465010316
+      },
+      "browserRssPeakMB": {
+        "avg": 1685.5611979166667,
+        "stddev": 1.6122305185700587,
+        "min": 1683.28125,
+        "max": 1686.71875
+      },
+      "jsHeapPeakMB": {
+        "avg": 19.81472651163737,
+        "stddev": 0.09415906438551301,
+        "min": 19.682140350341797,
+        "max": 19.8917236328125
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.513,
+        "uploadToReadySec": 1.0082815,
+        "throughputMBps": 1352.3551465010316,
+        "browserRssPeakMB": 1686.71875,
+        "jsHeapPeakMB": 19.870315551757812,
+        "jsHeapUsedAfterMB": 19.090694427490234
+      },
+      {
+        "run": 2,
+        "extractWallSec": 0.523,
+        "uploadToReadySec": 1.2977981,
+        "throughputMBps": 1326.4974955163084,
+        "browserRssPeakMB": 1683.28125,
+        "jsHeapPeakMB": 19.8917236328125,
+        "jsHeapUsedAfterMB": 20.64633560180664
+      },
+      {
+        "run": 3,
+        "extractWallSec": 0.535,
+        "uploadToReadySec": 1.2881012,
+        "throughputMBps": 1296.744280663606,
+        "browserRssPeakMB": 1686.68359375,
+        "jsHeapPeakMB": 19.682140350341797,
+        "jsHeapUsedAfterMB": 20.55466079711914
+      }
+    ]
+  },
+  {
+    "id": "2026-09-09T16:21:17.312Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": "investigate",
+    "git": {
+      "commit": "c6dcd87",
+      "branch": "main",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 2,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.5415000000000001,
+        "stddev": 0.004500000000000004,
+        "min": 0.537,
+        "max": 0.546
+      },
+      "uploadToReadySec": {
+        "avg": 1.32079515,
+        "stddev": 0.008897449999999751,
+        "min": 1.3118977000000003,
+        "max": 1.3296925999999998
+      },
+      "throughputMBps": {
+        "avg": 1281.2670444572286,
+        "stddev": 10.64764856889667,
+        "min": 1270.6193958883318,
+        "max": 1291.9146930261252
+      },
+      "browserRssPeakMB": {
+        "avg": 1679.40625,
+        "stddev": 2.7421875,
+        "min": 1676.6640625,
+        "max": 1682.1484375
+      },
+      "jsHeapPeakMB": {
+        "avg": 19.37312126159668,
+        "stddev": 0.05369758605957031,
+        "min": 19.31942367553711,
+        "max": 19.42681884765625
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.537,
+        "uploadToReadySec": 1.3118977000000003,
+        "throughputMBps": 1291.9146930261252,
+        "browserRssPeakMB": 1676.6640625,
+        "jsHeapPeakMB": 19.31942367553711,
+        "jsHeapUsedAfterMB": 17.834266662597656
+      },
+      {
+        "run": 2,
+        "extractWallSec": 0.546,
+        "uploadToReadySec": 1.3296925999999998,
+        "throughputMBps": 1270.6193958883318,
+        "browserRssPeakMB": 1682.1484375,
+        "jsHeapPeakMB": 19.42681884765625,
+        "jsHeapUsedAfterMB": 21.136436462402344
+      }
+    ]
+  },
+  {
+    "id": "2026-09-12T13:29:00.477Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": null,
+    "git": {
+      "commit": "5f257df",
+      "branch": "main",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 3,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.5753333333333334,
+        "stddev": 0.026284765338288402,
+        "min": 0.54,
+        "max": 0.603
+      },
+      "uploadToReadySec": {
+        "avg": 1.3176867666666665,
+        "stddev": 0.009912473435805766,
+        "min": 1.3104626,
+        "max": 1.3317028999999998
+      },
+      "throughputMBps": {
+        "avg": 1208.4094089788252,
+        "stddev": 56.32592042893769,
+        "min": 1150.5110947844598,
+        "max": 1284.73738917598
+      },
+      "browserRssPeakMB": {
+        "avg": 1628.3828125,
+        "stddev": 3.74920374575903,
+        "min": 1623.9921875,
+        "max": 1633.15234375
+      },
+      "jsHeapPeakMB": {
+        "avg": 23.421894073486328,
+        "stddev": 2.7029913517128126,
+        "min": 20.977161407470703,
+        "max": 27.189197540283203
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.603,
+        "uploadToReadySec": 1.3317028999999998,
+        "throughputMBps": 1150.5110947844598,
+        "browserRssPeakMB": 1628.00390625,
+        "jsHeapPeakMB": 20.977161407470703,
+        "jsHeapUsedAfterMB": 25.486610412597656
+      },
+      {
+        "run": 2,
+        "extractWallSec": 0.583,
+        "uploadToReadySec": 1.3108947999999998,
+        "throughputMBps": 1189.9797429760365,
+        "browserRssPeakMB": 1623.9921875,
+        "jsHeapPeakMB": 27.189197540283203,
+        "jsHeapUsedAfterMB": 21.490036010742188
+      },
+      {
+        "run": 3,
+        "extractWallSec": 0.54,
+        "uploadToReadySec": 1.3104626,
+        "throughputMBps": 1284.73738917598,
+        "browserRssPeakMB": 1633.15234375,
+        "jsHeapPeakMB": 22.099323272705078,
+        "jsHeapUsedAfterMB": 26.58380126953125
+      }
+    ]
+  },
+  {
+    "id": "2026-09-12T13:33:00.664Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": null,
+    "git": {
+      "commit": "5f257df",
+      "branch": "main",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 3,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.5276666666666666,
+        "stddev": 0.01302134998974975,
+        "min": 0.51,
+        "max": 0.541
+      },
+      "uploadToReadySec": {
+        "avg": 1.3078782,
+        "stddev": 0.008935719650929165,
+        "min": 1.3009659999999998,
+        "max": 1.3204960000000001
+      },
+      "throughputMBps": {
+        "avg": 1315.5765229086908,
+        "stddev": 32.84796683401119,
+        "min": 1282.3626435397953,
+        "max": 1360.3101767745673
+      },
+      "browserRssPeakMB": {
+        "avg": 1627.3151041666667,
+        "stddev": 2.56355640169983,
+        "min": 1623.796875,
+        "max": 1629.83203125
+      },
+      "jsHeapPeakMB": {
+        "avg": 26.587744394938152,
+        "stddev": 0.3487074766908897,
+        "min": 26.21269989013672,
+        "max": 27.05257797241211
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.541,
+        "uploadToReadySec": 1.3204960000000001,
+        "throughputMBps": 1282.3626435397953,
+        "browserRssPeakMB": 1629.83203125,
+        "jsHeapPeakMB": 27.05257797241211,
+        "jsHeapUsedAfterMB": 20.182621002197266
+      },
+      {
+        "run": 2,
+        "extractWallSec": 0.532,
+        "uploadToReadySec": 1.3021726,
+        "throughputMBps": 1304.0567484117091,
+        "browserRssPeakMB": 1628.31640625,
+        "jsHeapPeakMB": 26.497955322265625,
+        "jsHeapUsedAfterMB": 19.94454574584961
+      },
+      {
+        "run": 3,
+        "extractWallSec": 0.51,
+        "uploadToReadySec": 1.3009659999999998,
+        "throughputMBps": 1360.3101767745673,
+        "browserRssPeakMB": 1623.796875,
+        "jsHeapPeakMB": 26.21269989013672,
+        "jsHeapUsedAfterMB": 19.962207794189453
+      }
+    ]
+  },
+  {
+    "id": "2026-09-12T14:25:13.153Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": null,
+    "git": {
+      "commit": "b3e0bbe",
+      "branch": "main",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 3,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.561,
+        "stddev": 0.016309506430300054,
+        "min": 0.538,
+        "max": 0.574
+      },
+      "uploadToReadySec": {
+        "avg": 1.3596957666666665,
+        "stddev": 0.05327545358689019,
+        "min": 1.3172441,
+        "max": 1.4348271
+      },
+      "throughputMBps": {
+        "avg": 1237.7131334565522,
+        "stddev": 36.71992138838933,
+        "min": 1208.6379619425597,
+        "max": 1289.513364600426
+      },
+      "browserRssPeakMB": {
+        "avg": 1627.4427083333333,
+        "stddev": 3.997885250983915,
+        "min": 1621.7890625,
+        "max": 1630.3125
+      },
+      "jsHeapPeakMB": {
+        "avg": 23.605133056640625,
+        "stddev": 2.365627221402111,
+        "min": 21.256702423095703,
+        "max": 26.84282684326172
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.571,
+        "uploadToReadySec": 1.4348271,
+        "throughputMBps": 1214.9880738266713,
+        "browserRssPeakMB": 1630.2265625,
+        "jsHeapPeakMB": 22.715869903564453,
+        "jsHeapUsedAfterMB": 27.685543060302734
+      },
+      {
+        "run": 2,
+        "extractWallSec": 0.574,
+        "uploadToReadySec": 1.3270160999999998,
+        "throughputMBps": 1208.6379619425597,
+        "browserRssPeakMB": 1630.3125,
+        "jsHeapPeakMB": 21.256702423095703,
+        "jsHeapUsedAfterMB": 26.026180267333984
+      },
+      {
+        "run": 3,
+        "extractWallSec": 0.538,
+        "uploadToReadySec": 1.3172441,
+        "throughputMBps": 1289.513364600426,
+        "browserRssPeakMB": 1621.7890625,
+        "jsHeapPeakMB": 26.84282684326172,
+        "jsHeapUsedAfterMB": 20.247112274169922
+      }
+    ]
+  },
+  {
+    "id": "2026-09-13T04:48:05.668Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": null,
+    "git": {
+      "commit": "6987be1",
+      "branch": "main",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 3,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.5823333333333333,
+        "stddev": 0.011897712198383176,
+        "min": 0.566,
+        "max": 0.594
+      },
+      "uploadToReadySec": {
+        "avg": 1.3942332999999998,
+        "stddev": 0.047704084942137404,
+        "min": 1.3335208,
+        "max": 1.4500653
+      },
+      "throughputMBps": {
+        "avg": 1191.84503904714,
+        "stddev": 24.619647977239488,
+        "min": 1167.9430810690728,
+        "max": 1225.7211840194866
+      },
+      "browserRssPeakMB": {
+        "avg": 1629.9908854166667,
+        "stddev": 4.537150806433613,
+        "min": 1624.40625,
+        "max": 1635.51953125
+      },
+      "jsHeapPeakMB": {
+        "avg": 24.03683090209961,
+        "stddev": 1.780384666398202,
+        "min": 22.658519744873047,
+        "max": 26.55077362060547
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.594,
+        "uploadToReadySec": 1.4500653,
+        "throughputMBps": 1167.9430810690728,
+        "browserRssPeakMB": 1635.51953125,
+        "jsHeapPeakMB": 22.658519744873047,
+        "jsHeapUsedAfterMB": 27.366256713867188
+      },
+      {
+        "run": 2,
+        "extractWallSec": 0.566,
+        "uploadToReadySec": 1.3991138,
+        "throughputMBps": 1225.7211840194866,
+        "browserRssPeakMB": 1624.40625,
+        "jsHeapPeakMB": 22.901199340820312,
+        "jsHeapUsedAfterMB": 22.264774322509766
+      },
+      {
+        "run": 3,
+        "extractWallSec": 0.587,
+        "uploadToReadySec": 1.3335208,
+        "throughputMBps": 1181.870852052861,
+        "browserRssPeakMB": 1630.046875,
+        "jsHeapPeakMB": 26.55077362060547,
+        "jsHeapUsedAfterMB": 20.047313690185547
+      }
+    ]
+  },
+  {
+    "id": "2026-09-13T06:47:25.285Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": "post rust-style refactor",
+    "git": {
+      "commit": "ce9aed5",
+      "branch": "main",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 3,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.5713333333333334,
+        "stddev": 0.025090945688745064,
+        "min": 0.543,
+        "max": 0.604
+      },
+      "uploadToReadySec": {
+        "avg": 1.5296233333333333,
+        "stddev": 0.21115861725962204,
+        "min": 1.3667046,
+        "max": 1.82782
+      },
+      "throughputMBps": {
+        "avg": 1216.601695301548,
+        "stddev": 52.90679718107846,
+        "min": 1148.606275091108,
+        "max": 1277.6393925506984
+      },
+      "browserRssPeakMB": {
+        "avg": 1621.6861979166667,
+        "stddev": 1.5641538556264791,
+        "min": 1619.90234375,
+        "max": 1623.7109375
+      },
+      "jsHeapPeakMB": {
+        "avg": 25.232507069905598,
+        "stddev": 2.7405350153559156,
+        "min": 21.357410430908203,
+        "max": 27.229366302490234
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.604,
+        "uploadToReadySec": 1.82782,
+        "throughputMBps": 1148.606275091108,
+        "browserRssPeakMB": 1621.4453125,
+        "jsHeapPeakMB": 27.11074447631836,
+        "jsHeapUsedAfterMB": 20.787105560302734
+      },
+      {
+        "run": 2,
+        "extractWallSec": 0.567,
+        "uploadToReadySec": 1.3943454,
+        "throughputMBps": 1223.5594182628383,
+        "browserRssPeakMB": 1623.7109375,
+        "jsHeapPeakMB": 27.229366302490234,
+        "jsHeapUsedAfterMB": 22.074054718017578
+      },
+      {
+        "run": 3,
+        "extractWallSec": 0.543,
+        "uploadToReadySec": 1.3667046,
+        "throughputMBps": 1277.6393925506984,
+        "browserRssPeakMB": 1619.90234375,
+        "jsHeapPeakMB": 21.357410430908203,
+        "jsHeapUsedAfterMB": 23.691265106201172
+      }
+    ]
+  },
+  {
+    "id": "2026-09-13T07:45:41.762Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": "post full style pass",
+    "git": {
+      "commit": "ce9aed5",
+      "branch": "main",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 3,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.5936666666666667,
+        "stddev": 0.025249862485874137,
+        "min": 0.558,
+        "max": 0.613
+      },
+      "uploadToReadySec": {
+        "avg": 1.4326903333333334,
+        "stddev": 0.028105345205652447,
+        "min": 1.40882,
+        "max": 1.4721486
+      },
+      "throughputMBps": {
+        "avg": 1170.7817724893266,
+        "stddev": 51.324388130459056,
+        "min": 1131.7425614274541,
+        "max": 1243.2942475896582
+      },
+      "browserRssPeakMB": {
+        "avg": 1630.01171875,
+        "stddev": 5.82827946762459,
+        "min": 1624.390625,
+        "max": 1638.04296875
+      },
+      "jsHeapPeakMB": {
+        "avg": 24.57695134480794,
+        "stddev": 4.368979757551285,
+        "min": 18.400009155273438,
+        "max": 27.791973114013672
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.613,
+        "uploadToReadySec": 1.40882,
+        "throughputMBps": 1131.7425614274541,
+        "browserRssPeakMB": 1624.390625,
+        "jsHeapPeakMB": 27.791973114013672,
+        "jsHeapUsedAfterMB": 22.892990112304688
+      },
+      {
+        "run": 2,
+        "extractWallSec": 0.61,
+        "uploadToReadySec": 1.4721486,
+        "throughputMBps": 1137.3085084508677,
+        "browserRssPeakMB": 1627.6015625,
+        "jsHeapPeakMB": 27.53887176513672,
+        "jsHeapUsedAfterMB": 23.139633178710938
+      },
+      {
+        "run": 3,
+        "extractWallSec": 0.558,
+        "uploadToReadySec": 1.4171023999999997,
+        "throughputMBps": 1243.2942475896582,
+        "browserRssPeakMB": 1638.04296875,
+        "jsHeapPeakMB": 18.400009155273438,
+        "jsHeapUsedAfterMB": 23.427230834960938
+      }
+    ]
+  },
+  {
+    "id": "2026-09-13T08:48:15.042Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": "post full style pass (final)",
+    "git": {
+      "commit": "ce9aed5",
+      "branch": "main",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 3,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.5259999999999999,
+        "stddev": 0.007874007874011818,
+        "min": 0.515,
+        "max": 0.533
+      },
+      "uploadToReadySec": {
+        "avg": 1.3571807666666666,
+        "stddev": 0.01460125372113269,
+        "min": 1.3365341,
+        "max": 1.3677892000000003
+      },
+      "throughputMBps": {
+        "avg": 1319.2303706630946,
+        "stddev": 19.937314804228453,
+        "min": 1301.610112861218,
+        "max": 1347.1032818544259
+      },
+      "browserRssPeakMB": {
+        "avg": 1624.5611979166667,
+        "stddev": 2.9688208142139065,
+        "min": 1622.17578125,
+        "max": 1628.74609375
+      },
+      "jsHeapPeakMB": {
+        "avg": 23.792287190755207,
+        "stddev": 2.793459067500503,
+        "min": 21.655136108398438,
+        "max": 27.738285064697266
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.53,
+        "uploadToReadySec": 1.3677892000000003,
+        "throughputMBps": 1308.97771727364,
+        "browserRssPeakMB": 1628.74609375,
+        "jsHeapPeakMB": 21.655136108398438,
+        "jsHeapUsedAfterMB": 23.629959106445312
+      },
+      {
+        "run": 2,
+        "extractWallSec": 0.515,
+        "uploadToReadySec": 1.367219,
+        "throughputMBps": 1347.1032818544259,
+        "browserRssPeakMB": 1622.17578125,
+        "jsHeapPeakMB": 27.738285064697266,
+        "jsHeapUsedAfterMB": 22.257694244384766
+      },
+      {
+        "run": 3,
+        "extractWallSec": 0.533,
+        "uploadToReadySec": 1.3365341,
+        "throughputMBps": 1301.610112861218,
+        "browserRssPeakMB": 1622.76171875,
+        "jsHeapPeakMB": 21.983440399169922,
+        "jsHeapUsedAfterMB": 23.192825317382812
+      }
+    ]
+  },
+  {
+    "id": "2026-09-25T06:01:47.241Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": "baseline-before-optimization",
+    "git": {
+      "commit": "e2aa64f",
+      "branch": "main",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 3,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.6249999999999999,
+        "stddev": 0.06671331701142334,
+        "min": 0.571,
+        "max": 0.719
+      },
+      "uploadToReadySec": {
+        "avg": 1.6130806,
+        "stddev": 0.19479862459680403,
+        "min": 1.4652145,
+        "max": 1.8883130999999997
+      },
+      "throughputMBps": {
+        "avg": 1121.9308937585547,
+        "stddev": 111.67511636844935,
+        "min": 964.8931712865498,
+        "max": 1214.9880738266713
+      },
+      "browserRssPeakMB": {
+        "avg": 1625.2317708333333,
+        "stddev": 2.659727605067805,
+        "min": 1622.671875,
+        "max": 1628.8984375
+      },
+      "jsHeapPeakMB": {
+        "avg": 23.049357096354168,
+        "stddev": 3.7069347375946777,
+        "min": 18.40823745727539,
+        "max": 27.481090545654297
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.719,
+        "uploadToReadySec": 1.8883130999999997,
+        "throughputMBps": 964.8931712865498,
+        "browserRssPeakMB": 1624.125,
+        "jsHeapPeakMB": 23.258743286132812,
+        "jsHeapUsedAfterMB": 28.836257934570312
+      },
+      {
+        "run": 2,
+        "extractWallSec": 0.585,
+        "uploadToReadySec": 1.4857142000000003,
+        "throughputMBps": 1185.9114361624434,
+        "browserRssPeakMB": 1628.8984375,
+        "jsHeapPeakMB": 27.481090545654297,
+        "jsHeapUsedAfterMB": 22.892189025878906
+      },
+      {
+        "run": 3,
+        "extractWallSec": 0.571,
+        "uploadToReadySec": 1.4652145,
+        "throughputMBps": 1214.9880738266713,
+        "browserRssPeakMB": 1622.671875,
+        "jsHeapPeakMB": 18.40823745727539,
+        "jsHeapUsedAfterMB": 24.26660919189453
+      }
+    ]
+  },
+  {
+    "id": "2026-09-25T06:18:51.362Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": "after-batch-merge-and-selection",
+    "git": {
+      "commit": "e2aa64f",
+      "branch": "main",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 5,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.5806,
+        "stddev": 0.028646814831670194,
+        "min": 0.552,
+        "max": 0.628
+      },
+      "uploadToReadySec": {
+        "avg": 1.4532219200000003,
+        "stddev": 0.019811289303061485,
+        "min": 1.4272397000000001,
+        "max": 1.4835847
+      },
+      "throughputMBps": {
+        "avg": 1197.726881391052,
+        "stddev": 57.346101803569354,
+        "min": 1104.7104938774353,
+        "max": 1256.8083154982414
+      },
+      "browserRssPeakMB": {
+        "avg": 1628.16484375,
+        "stddev": 3.410708270755962,
+        "min": 1624.83203125,
+        "max": 1632.4453125
+      },
+      "jsHeapPeakMB": {
+        "avg": 24.79879684448242,
+        "stddev": 4.160614648801643,
+        "min": 18.486610412597656,
+        "max": 28.32992935180664
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.628,
+        "uploadToReadySec": 1.463605,
+        "throughputMBps": 1104.7104938774353,
+        "browserRssPeakMB": 1632.109375,
+        "jsHeapPeakMB": 28.302696228027344,
+        "jsHeapUsedAfterMB": 23.89611053466797
+      },
+      {
+        "run": 2,
+        "extractWallSec": 0.599,
+        "uploadToReadySec": 1.4835847,
+        "throughputMBps": 1158.1939735476283,
+        "browserRssPeakMB": 1624.94140625,
+        "jsHeapPeakMB": 27.731491088867188,
+        "jsHeapUsedAfterMB": 23.083274841308594
+      },
+      {
+        "run": 3,
+        "extractWallSec": 0.564,
+        "uploadToReadySec": 1.4372183,
+        "throughputMBps": 1230.0677130408321,
+        "browserRssPeakMB": 1626.49609375,
+        "jsHeapPeakMB": 28.32992935180664,
+        "jsHeapUsedAfterMB": 23.922969818115234
+      },
+      {
+        "run": 4,
+        "extractWallSec": 0.56,
+        "uploadToReadySec": 1.4272397000000001,
+        "throughputMBps": 1238.8539109911237,
+        "browserRssPeakMB": 1624.83203125,
+        "jsHeapPeakMB": 21.14325714111328,
+        "jsHeapUsedAfterMB": 24.655120849609375
+      },
+      {
+        "run": 5,
+        "extractWallSec": 0.552,
+        "uploadToReadySec": 1.4544618999999999,
+        "throughputMBps": 1256.8083154982414,
+        "browserRssPeakMB": 1632.4453125,
+        "jsHeapPeakMB": 18.486610412597656,
+        "jsHeapUsedAfterMB": 24.30929946899414
+      }
+    ]
+  },
+  {
+    "id": "2026-09-26T03:47:44.925Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": null,
+    "git": {
+      "commit": "daeda14",
+      "branch": "main",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 1,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.652,
+        "stddev": 0,
+        "min": 0.652,
+        "max": 0.652
+      },
+      "uploadToReadySec": {
+        "avg": 1.5063548999999998,
+        "stddev": 0,
+        "min": 1.5063548999999998,
+        "max": 1.5063548999999998
+      },
+      "throughputMBps": {
+        "avg": 1064.0463039187566,
+        "stddev": 0,
+        "min": 1064.0463039187566,
+        "max": 1064.0463039187566
+      },
+      "browserRssPeakMB": {
+        "avg": 1612.390625,
+        "stddev": 0,
+        "min": 1612.390625,
+        "max": 1612.390625
+      },
+      "jsHeapPeakMB": {
+        "avg": 22.965049743652344,
+        "stddev": 0,
+        "min": 22.965049743652344,
+        "max": 22.965049743652344
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.652,
+        "uploadToReadySec": 1.5063548999999998,
+        "throughputMBps": 1064.0463039187566,
+        "browserRssPeakMB": 1612.390625,
+        "jsHeapPeakMB": 22.965049743652344,
+        "jsHeapUsedAfterMB": 23.1204833984375
+      }
+    ]
+  },
+  {
+    "id": "2026-11-18T14:21:48.987Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": null,
+    "git": {
+      "commit": "572633d",
+      "branch": "main",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Downloads\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 3,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.5763333333333334,
+        "stddev": 0.06362564123230684,
+        "min": 0.525,
+        "max": 0.666
+      },
+      "uploadToReadySec": {
+        "avg": 1.4777104666666665,
+        "stddev": 0.01980848291857696,
+        "min": 1.4556745999999998,
+        "max": 1.5037076999999999
+      },
+      "throughputMBps": {
+        "avg": 1217.5455001736773,
+        "stddev": 125.03778887009567,
+        "min": 1041.6789641967407,
+        "max": 1321.4441717238653
+      },
+      "browserRssPeakMB": {
+        "avg": 1257.0924479166667,
+        "stddev": 8.30259651311516,
+        "min": 1249.32421875,
+        "max": 1268.6015625
+      },
+      "jsHeapPeakMB": {
+        "avg": 22.606138865152996,
+        "stddev": 0.39747771707778756,
+        "min": 22.191226959228516,
+        "max": 23.14202880859375
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.666,
+        "uploadToReadySec": 1.5037076999999999,
+        "throughputMBps": 1041.6789641967407,
+        "browserRssPeakMB": 1249.32421875,
+        "jsHeapPeakMB": 23.14202880859375,
+        "jsHeapUsedAfterMB": 29.75054931640625
+      },
+      {
+        "run": 2,
+        "extractWallSec": 0.525,
+        "uploadToReadySec": 1.4737491000000003,
+        "throughputMBps": 1321.4441717238653,
+        "browserRssPeakMB": 1253.3515625,
+        "jsHeapPeakMB": 22.191226959228516,
+        "jsHeapUsedAfterMB": 27.330257415771484
+      },
+      {
+        "run": 3,
+        "extractWallSec": 0.538,
+        "uploadToReadySec": 1.4556745999999998,
+        "throughputMBps": 1289.513364600426,
+        "browserRssPeakMB": 1268.6015625,
+        "jsHeapPeakMB": 22.48516082763672,
+        "jsHeapUsedAfterMB": 27.31741714477539
+      }
+    ]
+  },
+  {
+    "id": "2026-12-11T18:08:39.143Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": "baseline 7-TO-11-DEC.rar",
+    "git": {
+      "commit": "ce7a7dd",
+      "branch": "solid-migration",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Desktop\\projects\\pm2-logs\\pm2-log-analyzer\\7-TO-11-DEC.rar",
+    "fileMB": 213.75569534301758,
+    "runs": 3,
+    "classification": {
+      "totalFiles": 5,
+      "pm2Files": 5,
+      "mongoFiles": 0,
+      "skippedFiles": 5
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 3.5096666666666665,
+        "stddev": 0.001247219128924668,
+        "min": 3.508,
+        "max": 3.511
+      },
+      "uploadToReadySec": {
+        "avg": 4.418821533333333,
+        "stddev": 0.010447289009222548,
+        "min": 4.411291,
+        "max": 4.4335953
+      },
+      "throughputMBps": {
+        "avg": 502.7393193823912,
+        "stddev": 0.17868113524206616,
+        "min": 502.548336201806,
+        "max": 502.97810957940163
+      },
+      "browserRssPeakMB": {
+        "avg": 930.6692708333334,
+        "stddev": 35.56667979847059,
+        "min": 901.03515625,
+        "max": 980.68359375
+      },
+      "jsHeapPeakMB": {
+        "avg": 52.96809641520182,
+        "stddev": 0.025926148793077922,
+        "min": 52.93153381347656,
+        "max": 52.98875045776367
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 3.511,
+        "uploadToReadySec": 4.4335953,
+        "throughputMBps": 502.548336201806,
+        "browserRssPeakMB": 910.2890625,
+        "jsHeapPeakMB": 52.984004974365234,
+        "jsHeapUsedAfterMB": 52.984004974365234
+      },
+      {
+        "run": 2,
+        "extractWallSec": 3.508,
+        "uploadToReadySec": 4.411291,
+        "throughputMBps": 502.97810957940163,
+        "browserRssPeakMB": 901.03515625,
+        "jsHeapPeakMB": 52.93153381347656,
+        "jsHeapUsedAfterMB": 52.93153381347656
+      },
+      {
+        "run": 3,
+        "extractWallSec": 3.51,
+        "uploadToReadySec": 4.4115783,
+        "throughputMBps": 502.6915123659661,
+        "browserRssPeakMB": 980.68359375,
+        "jsHeapPeakMB": 52.98875045776367,
+        "jsHeapUsedAfterMB": 52.98875045776367
+      }
+    ]
+  },
+  {
+    "id": "2026-12-11T19:11:11.476Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": "settle fix, settled endpoints, nested dispatch, parallel RAR members",
+    "git": {
+      "commit": "ce7a7dd",
+      "branch": "solid-migration",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Desktop\\projects\\pm2-logs\\pm2-log-analyzer\\7-TO-11-DEC.rar",
+    "fileMB": 213.75569534301758,
+    "runs": 3,
+    "classification": {
+      "totalFiles": 5,
+      "pm2Files": 5,
+      "mongoFiles": 0,
+      "skippedFiles": 5
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 1.7236666666666667,
+        "stddev": 0.0030912061651652053,
+        "min": 1.721,
+        "max": 1.728
+      },
+      "uploadToReadySec": {
+        "avg": 2.400807933333333,
+        "stddev": 0.0073969646262654,
+        "min": 2.3951728,
+        "max": 2.4112581
+      },
+      "throughputMBps": {
+        "avg": 1023.6624695574977,
+        "stddev": 1.8336823170426302,
+        "min": 1021.0921344933687,
+        "max": 1025.245327370448
+      },
+      "browserRssPeakMB": {
+        "avg": 983.0690104166666,
+        "stddev": 7.994256394947545,
+        "min": 971.94140625,
+        "max": 990.36328125
+      },
+      "jsHeapPeakMB": {
+        "avg": 58.9252675374349,
+        "stddev": 2.8828248155635596,
+        "min": 54.85254669189453,
+        "max": 61.12202453613281
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 1.722,
+        "uploadToReadySec": 2.3951728,
+        "throughputMBps": 1024.6499468086765,
+        "browserRssPeakMB": 986.90234375,
+        "jsHeapPeakMB": 61.12202453613281,
+        "jsHeapUsedAfterMB": 50.625030517578125
+      },
+      {
+        "run": 2,
+        "extractWallSec": 1.728,
+        "uploadToReadySec": 2.4112581,
+        "throughputMBps": 1021.0921344933687,
+        "browserRssPeakMB": 990.36328125,
+        "jsHeapPeakMB": 54.85254669189453,
+        "jsHeapUsedAfterMB": 50.620849609375
+      },
+      {
+        "run": 3,
+        "extractWallSec": 1.721,
+        "uploadToReadySec": 2.3959929,
+        "throughputMBps": 1025.245327370448,
+        "browserRssPeakMB": 971.94140625,
+        "jsHeapPeakMB": 60.801231384277344,
+        "jsHeapUsedAfterMB": 50.61845397949219
+      }
+    ]
+  },
+  {
+    "id": "2026-12-15T13:29:40.185Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": "HEAD e5e91d1 (December state)",
+    "git": {
+      "commit": "e5e91d1",
+      "branch": "solid-migration",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Desktop\\projects\\pm2-logs\\pm2-log-analyzer\\test_data\\methaq-api&mongodb-07-09.zip",
+    "fileMB": 81.18695259094238,
+    "runs": 3,
+    "classification": {
+      "totalFiles": 2,
+      "pm2Files": 1,
+      "mongoFiles": 1,
+      "skippedFiles": 1
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 0.383,
+        "stddev": 0.016309506430300102,
+        "min": 0.366,
+        "max": 0.405
+      },
+      "uploadToReadySec": {
+        "avg": 0.9140298666666666,
+        "stddev": 0.025953477656547014,
+        "min": 0.8943404,
+        "max": 0.9507002999999998
+      },
+      "throughputMBps": {
+        "avg": 1814.6121645712255,
+        "stddev": 75.94557828501387,
+        "min": 1712.9831855679734,
+        "max": 1895.5141807514462
+      },
+      "browserRssPeakMB": {
+        "avg": 513.9453125,
+        "stddev": 1.5126117759576068,
+        "min": 512.12890625,
+        "max": 515.83203125
+      },
+      "jsHeapPeakMB": {
+        "avg": 20.038416544596355,
+        "stddev": 0.012464612804669817,
+        "min": 20.02172088623047,
+        "max": 20.05166244506836
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 0.405,
+        "uploadToReadySec": 0.9507002999999998,
+        "throughputMBps": 1712.9831855679734,
+        "browserRssPeakMB": 513.875,
+        "jsHeapPeakMB": 20.02172088623047,
+        "jsHeapUsedAfterMB": 20.02172088623047
+      },
+      {
+        "run": 2,
+        "extractWallSec": 0.366,
+        "uploadToReadySec": 0.8943404,
+        "throughputMBps": 1895.5141807514462,
+        "browserRssPeakMB": 515.83203125,
+        "jsHeapPeakMB": 20.05166244506836,
+        "jsHeapUsedAfterMB": 20.05166244506836
+      },
+      {
+        "run": 3,
+        "extractWallSec": 0.378,
+        "uploadToReadySec": 0.8970488999999999,
+        "throughputMBps": 1835.3391273942573,
+        "browserRssPeakMB": 512.12890625,
+        "jsHeapPeakMB": 20.041866302490234,
+        "jsHeapUsedAfterMB": 20.041866302490234
+      }
+    ]
+  },
+  {
+    "id": "2026-12-15T13:29:51.999Z",
+    "method": "browser-app",
+    "app": "zip-archive",
+    "note": "HEAD e5e91d1 (December state)",
+    "git": {
+      "commit": "e5e91d1",
+      "branch": "solid-migration",
+      "dirty": true
+    },
+    "file": "C:\\Users\\My_Home\\Desktop\\projects\\pm2-logs\\pm2-log-analyzer\\test_data\\7-TO-11-DEC.rar",
+    "fileMB": 213.75569534301758,
+    "runs": 3,
+    "classification": {
+      "totalFiles": 5,
+      "pm2Files": 5,
+      "mongoFiles": 0,
+      "skippedFiles": 5
+    },
+    "summary": {
+      "extractWallSec": {
+        "avg": 1.1036666666666666,
+        "stddev": 0.023098821518760523,
+        "min": 1.08,
+        "max": 1.135
+      },
+      "uploadToReadySec": {
+        "avg": 1.4769597,
+        "stddev": 0.01203701973192135,
+        "min": 1.4647775,
+        "max": 1.4933478999999998
+      },
+      "throughputMBps": {
+        "avg": 1599.4078471305413,
+        "stddev": 33.160479560412035,
+        "min": 1554.5790382418863,
+        "max": 1633.7474151893898
+      },
+      "browserRssPeakMB": {
+        "avg": 910.3841145833334,
+        "stddev": 14.185399135668964,
+        "min": 895.2421875,
+        "max": 929.3515625
+      },
+      "jsHeapPeakMB": {
+        "avg": 53.46085103352865,
+        "stddev": 0.15239464464003313,
+        "min": 53.247982025146484,
+        "max": 53.59646224975586
+      }
+    },
+    "iterations": [
+      {
+        "run": 1,
+        "extractWallSec": 1.135,
+        "uploadToReadySec": 1.4933478999999998,
+        "throughputMBps": 1554.5790382418863,
+        "browserRssPeakMB": 895.2421875,
+        "jsHeapPeakMB": 53.247982025146484,
+        "jsHeapUsedAfterMB": 53.248233795166016
+      },
+      {
+        "run": 2,
+        "extractWallSec": 1.096,
+        "uploadToReadySec": 1.4727537000000002,
+        "throughputMBps": 1609.8970879603476,
+        "browserRssPeakMB": 906.55859375,
+        "jsHeapPeakMB": 53.59646224975586,
+        "jsHeapUsedAfterMB": 53.59671401977539
+      },
+      {
+        "run": 3,
+        "extractWallSec": 1.08,
+        "uploadToReadySec": 1.4647775,
+        "throughputMBps": 1633.7474151893898,
+        "browserRssPeakMB": 929.3515625,
+        "jsHeapPeakMB": 53.538108825683594,
+        "jsHeapUsedAfterMB": 53.538360595703125
+      }
+    ]
+  }
+]

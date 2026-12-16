@@ -1,77 +1,81 @@
-import { useEffect } from "react";
-import { useParserWorker } from "./hooks/useParserWorker";
-import { useAnalysisStore } from "./store/analysisStore";
-import { AppHeader } from "./components/AppHeader";
-import { IngestPanel } from "./components/IngestPanel";
-import { KpiRow } from "./components/KpiRow";
-import { FilterBar } from "./components/FilterBar";
-import { ApiTable, useFilteredApiRows } from "./components/ApiTable";
-import { LatencyChart } from "./components/LatencyChart";
-import { CronTable, useFilteredCronRows } from "./components/CronTable";
-import { SkippedDisclosure } from "./components/SkippedDisclosure";
-import { Toast } from "./components/Toast";
-import { downloadExcel } from "./utils/exportSpreadsheet";
+import { createSignal, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { appModeState, type AppMode } from "./store/appModeStore";
+import { isDesktop } from "./utils/platform";
+import { Sidebar, StartBar } from "./components/shell/Sidebar";
+import {
+  anyLoaded,
+  DropOverlay,
+  FileInputs,
+  MobileBar,
+  PasteDialog,
+  Toast,
+} from "./components/shell/Overlays";
+import { Preferences } from "./components/shell/Preferences";
+import { Pm2AppView } from "./components/Pm2AppView";
+import { MongoAppView } from "./components/mongo/MongoAppView";
+import { NginxAppView } from "./components/nginx/NginxAppView";
+import { Presence } from "./components/ui/Presence";
+import { Welcome } from "./components/ui/Welcome";
+
+/**
+ * Mounts a mode view the first time it is shown and then only hides it, so switching back is a
+ * style change instead of rebuilding the dashboard (and its filters, tabs and selection stay).
+ */
+function KeepAlive(props: { mode: AppMode; children: JSX.Element }) {
+  const active = () => appModeState.mode === props.mode;
+  let seen = false;
+  return (
+    <Show when={(seen ||= active())}>
+      <div class="contents" hidden={!active()}>
+        {props.children}
+      </div>
+    </Show>
+  );
+}
 
 export function App() {
-  const theme = useAnalysisStore((s) => s.theme);
-  const { parseFile, parseText, cancel, clear } = useParserWorker();
-  const showToast = useAnalysisStore((s) => s.showToast);
-
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", theme === "dark");
-  }, [theme]);
-  const apiRows = useFilteredApiRows();
-  const cronRows = useFilteredCronRows();
-  const apiSortKey = useAnalysisStore((s) => s.filters.sortKey);
-  const cronSortKey = useAnalysisStore((s) => s.filters.cronSortKey);
-  const hourlyStats = useAnalysisStore((s) => s.result?.hourlyStats);
-  const hasCron = useAnalysisStore((s) => {
-    const c = s.result?.cronSummary;
-    return !!c && c.starts + c.dones + c.fails > 0;
-  });
-
-  const onExport = async () => {
-    if (apiRows.length === 0 && cronRows.length === 0) {
-      showToast("Nothing to export yet");
-      return;
-    }
-    try {
-      await downloadExcel(apiRows, cronRows, { api: apiSortKey, cron: cronSortKey });
-      showToast(
-        cronRows.length > 0
-          ? "Excel downloaded — API + Cron sheets"
-          : "Excel downloaded — API sheet",
-      );
-    } catch {
-      showToast("Excel export failed");
-    }
-  };
+  const [navOpen, setNavOpen] = createSignal(false);
+  const [dragging, setDragging] = createSignal(false);
 
   return (
-    <div className="min-h-full">
-      <AppHeader onExport={onExport} onClear={clear} />
-      <main className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4">
-        <IngestPanel
-          onFile={(file) => void parseFile(file)}
-          onPaste={(text) => void parseText(text)}
-          onCancel={cancel}
-        />
-        <KpiRow />
-        <FilterBar />
-        <div className="grid gap-4 lg:grid-cols-5">
-          <div className="lg:col-span-3">
-            <ApiTable rows={apiRows} />
-          </div>
-          <div className="lg:col-span-2">
-            <LatencyChart rows={apiRows} hourlyStats={hourlyStats} />
-          </div>
-        </div>
-        {hasCron && <CronTable rows={cronRows} />}
-        <SkippedDisclosure />
-        <footer className="pb-6 pt-2 text-center text-[11px] text-slate-400">
-          Parses in your browser - logs never leave this machine
-        </footer>
-      </main>
+    <div
+      class="flex h-full"
+      onDragEnter={(e) => {
+        // The desktop app receives file drops natively (disk paths, zero copy).
+        if (!isDesktop() && e.dataTransfer?.types.includes("Files")) setDragging(true);
+      }}
+      onDragOver={(e) => e.preventDefault()}
+      onDrop={(e) => e.preventDefault()}
+    >
+      <Show when={anyLoaded()}>
+        <Sidebar open={navOpen()} onClose={() => setNavOpen(false)} />
+      </Show>
+      <div class="flex min-w-0 flex-1 flex-col">
+        <Show when={anyLoaded()} fallback={<StartBar />}>
+          <MobileBar onMenu={() => setNavOpen(true)} />
+        </Show>
+        <main id="main" class="min-h-0 flex-1 overflow-y-auto">
+          {/* One start page for every log type, so its tabs and colours can move between them. */}
+          <Show when={anyLoaded()} fallback={<Welcome mode={appModeState.mode} />}>
+            <KeepAlive mode="pm2">
+              <Pm2AppView />
+            </KeepAlive>
+            <KeepAlive mode="mongo">
+              <MongoAppView />
+            </KeepAlive>
+            <KeepAlive mode="nginx">
+              <NginxAppView />
+            </KeepAlive>
+          </Show>
+        </main>
+      </div>
+      <Presence when={dragging()}>
+        {() => <DropOverlay onDone={() => setDragging(false)} />}
+      </Presence>
+      <FileInputs />
+      <PasteDialog />
+      <Preferences />
       <Toast />
     </div>
   );

@@ -1,36 +1,49 @@
-/**
- * Coordinator: persistent Wasm shards; merges compact endpoint partials only.
- */
-
 import {
   aggregateCron,
-  buildHourlyStats,
-  finishApiFromPartials,
+  finalizeDailyStats,
+  finalizeHourlyStats,
+  mergeDailyPartials,
+  mergeHourlyPartials,
+  mergeTimelineBuckets,
   type AggregatedResult,
-  type AggPartial,
   type CronEventCompact,
+  type DaySummary,
+  type EndpointTimeline,
   type LogSummary,
+  type NormalizeMode,
   type ParseOptions,
   EMPTY_RESULT,
+  METHODS,
 } from "../parser";
 import {
   decodeCronWire,
-  decodePm2Partial,
+  decodeDailyWire,
+  decodeDatesWire,
+  decodeHourlyWire,
+  decodeTimelineWire,
   decodeUnmatchedWire,
+  apiColumnsFromMerge,
+  EMPTY_API_COLUMNS,
+  mergePm2Summary,
+  type ApiColumns,
   methodsFromMask,
   normalizeModeCode,
 } from "../wasm/decodePartial";
 import { compilePm2CoreModule } from "../wasm/loadPm2Core";
+import initPm2Core, { merge_pm2_columns } from "../wasm/pkg/pm2_core.js";
 import type {
   ShardError,
+  ShardChunkDone,
   ShardModeReady,
   ShardParsed,
   ShardPartial,
   ShardReady,
   ShardRequest,
+  ShardStreamEnded,
+  ShardTimeline,
   ShardTiming,
 } from "./shardParserWorker";
-import ShardWorkerCtor from "./shardParserWorker.ts?worker&inline";
+import ShardWorkerCtor from "./shardParserWorker.ts?worker";
 
 export type {
   AggregatedEndpoint,
@@ -43,6 +56,7 @@ export type {
   ParseOptions,
   StatusFamily,
 } from "../parser";
+import { freeChunk } from "../utils/wasmFeed";
 
 /** Parse pipeline stages (max across parallel shards where noted). */
 export type ParsePerfStages = {
@@ -74,10 +88,58 @@ export type ReaggPerfStages = {
 
 export type WorkerMessage =
   | { type: "PARSE_FILE"; payload: { file: File; options: ParseOptions } }
+  | { type: "PARSE_FILES"; payload: { files: File[]; options: ParseOptions } }
   | { type: "PARSE_TEXT"; payload: { text: string; options: ParseOptions } }
+  /** Create the shard pool ahead of a streamed import without touching parsed data. */
+  | { type: "STREAMS_PREWARM" }
+  /** Start a streamed import: files arrive as streams while archives are still decoding. */
+  | { type: "STREAMS_START" }
+  | {
+      type: "STREAM_OPEN";
+      payload: {
+        streamId: number;
+        /** Upload order of the stream's bytes; cron events and samples follow it. */
+        order: number[];
+        start: number;
+        end: number;
+        fileSize: number;
+        /** Expected bytes, for balancing shards when `end` is unbounded. */
+        sizeHint: number;
+        /**
+         * Spread the stream over every shard: each chunk becomes its own sub-stream, so a
+         * single large log is parsed in parallel while it is still being decoded.
+         */
+        spread?: boolean;
+        /** Where chunk buffers go back to their decoder once a shard has copied them. */
+        recycle?: MessagePort | undefined;
+      };
+    }
+  | { type: "STREAM_CHUNK"; payload: { streamId: number; offset: number; buffer: ArrayBuffer } }
+  | { type: "STREAM_CLOSE"; payload: { streamId: number } }
+  | { type: "STREAMS_FINISH"; payload: { options: ParseOptions } }
   | { type: "REAGGREGATE"; payload: { options: ParseOptions } }
+  /** One endpoint's requests over time; answered by an `ENDPOINT_TIMELINE` response. */
+  | {
+      type: "ENDPOINT_TIMELINE";
+      payload: { id: number; options: ParseOptions; method: string; path: string };
+    }
   | { type: "CLEAR" }
   | { type: "CANCEL" };
+
+/** A result as posted: API rows travel as columns, see `apiFromColumns`. */
+export type WorkerResult = Omit<AggregatedResult, "api"> & { apiColumns: ApiColumns };
+
+const EMPTY_WORKER_RESULT: WorkerResult = (({ api: _api, ...rest }) => ({
+  ...rest,
+  apiColumns: EMPTY_API_COLUMNS,
+}))(EMPTY_RESULT);
+
+/** Post a result, transferring the API columns' buffers. */
+function postResult(result: WorkerResult) {
+  const { methods, numbers, bins } = result.apiColumns;
+  const transfer = methods.byteLength > 0 ? [methods.buffer, numbers.buffer, bins.buffer] : [];
+  self.postMessage({ type: "RESULT", payload: result } satisfies WorkerResponse, { transfer });
+}
 
 export type WorkerResponse =
   | {
@@ -89,9 +151,13 @@ export type WorkerResponse =
         percent: number;
       };
     }
-  | { type: "RESULT"; payload: AggregatedResult }
+  | { type: "RESULT"; payload: WorkerResult }
   | { type: "PERF"; payload: ParsePerfStages | ReaggPerfStages }
   | { type: "ERROR"; payload: { message: string } }
+  | {
+      type: "ENDPOINT_TIMELINE";
+      payload: { id: number; timeline: EndpointTimeline | null; error?: string };
+    }
   | {
       type: "DONE";
       /** Debug probe: total Wasm linear memory across shard workers (MB). */
@@ -103,35 +169,36 @@ let epoch = 0;
 let shardPool: Worker[] = [];
 let wasmModule: WebAssembly.Module | null = null;
 let shardsReady = false;
+/** Whether an import used the whole pool, whose workers keep the Wasm memory it grew. */
+let poolGrown = false;
+/** Settles once the latest pool start has. */
+let poolStart: Promise<unknown> = Promise.resolve();
 
-let hitCount = 0;
 let unmatchedCount = 0;
 let unmatchedSample: string[] = [];
 let cronEvents: CronEventCompact[] = [];
 let methods: string[] = [];
+let dates: string[] = [];
+let dailyStats: DaySummary[] = [];
 let activeShardCount = 0;
+let hourlyStats = finalizeHourlyStats(mergeHourlyPartials([]));
 let cachedSummary: { summary: LogSummary; methods: string[] } | null = null;
 
-let lastParsePartial: Omit<
-  ParsePerfStages,
-  | "kind"
-  | "firstReaggMs"
-  | "shardReaggMaxMs"
-  | "decodePartialsMs"
-  | "finishApiMs"
-  | "totalParseMs"
-> & { workerWasmHeapMB?: number; paths?: number } | null = null;
+let lastParsePartial:
+  | (Omit<
+      ParsePerfStages,
+      | "kind"
+      | "firstReaggMs"
+      | "shardReaggMaxMs"
+      | "decodePartialsMs"
+      | "finishApiMs"
+      | "totalParseMs"
+    > & { workerWasmHeapMB?: number; paths?: number })
+  | null = null;
 let parseWallOrigin = 0;
 
 function poolSize(): number {
-  const hc =
-    typeof navigator !== "undefined" && navigator.hardwareConcurrency
-      ? navigator.hardwareConcurrency
-      : 4;
-  // Cap the shard pool: each worker holds its own Wasm linear memory, so the
-  // pool size multiplies per-worker RSS (~1 GB per shard for a 5 GiB corpus).
-  // 4 workers matches the pre-commit profile (~3 GB Chromium RSS peak) while
-  // still keeping 5 GiB parses near peak throughput.
+  const hc = globalThis.navigator?.hardwareConcurrency ?? 4;
   return Math.max(2, Math.min(4, hc));
 }
 
@@ -141,12 +208,14 @@ function shardCountFor(fileSize: number): number {
 }
 
 function resetMeta() {
-  hitCount = 0;
   unmatchedCount = 0;
   unmatchedSample = [];
   cronEvents = [];
   methods = [];
+  dates = [];
+  dailyStats = [];
   activeShardCount = 0;
+  hourlyStats = finalizeHourlyStats(mergeHourlyPartials([]));
   cachedSummary = null;
 }
 
@@ -164,17 +233,28 @@ function waitReady(worker: Worker): Promise<void> {
   });
 }
 
-async function ensureShardPool(): Promise<{ wasmCompileMs: number; shardPoolInitMs: number }> {
-  const n = poolSize();
+type PoolStart = { wasmCompileMs: number; shardPoolInitMs: number };
+
+/** One start at a time: a file can be dropped while the start at idle is still running. */
+function ensureShardPool(n: number): Promise<PoolStart> {
+  const started = poolStart.then(() => startShardPool(n));
+  poolStart = started.catch(() => {});
+  return started;
+}
+
+async function startShardPool(n: number): Promise<PoolStart> {
   let wasmCompileMs = 0;
   let shardPoolInitMs = 0;
 
   if (!wasmModule) {
     const t0 = performance.now();
     wasmModule = await compilePm2CoreModule();
+    // The coordinator's own instance merges the shard partials.
+    await initPm2Core({ module_or_path: wasmModule });
     wasmCompileMs = performance.now() - t0;
   }
-  if (shardPool.length === n && shardsReady) {
+  // A small log runs on part of an unused pool; after a large import, a new worker frees memory.
+  if (shardsReady && (shardPool.length === n || (shardPool.length > n && !poolGrown))) {
     return { wasmCompileMs, shardPoolInitMs: 0 };
   }
 
@@ -182,6 +262,7 @@ async function ensureShardPool(): Promise<{ wasmCompileMs: number; shardPoolInit
   for (const w of shardPool) w.terminate();
   shardPool = [];
   shardsReady = false;
+  poolGrown = false;
 
   const workers: Worker[] = [];
   for (let i = 0; i < n; i++) workers.push(new ShardWorkerCtor());
@@ -206,7 +287,7 @@ function clearShards(ep: number) {
 
 function runShardParsed(
   worker: Worker,
-  req: Extract<ShardRequest, { type: "PARSE_SHARD" | "PARSE_BYTES" }>,
+  req: Extract<ShardRequest, { type: "PARSE_SHARD" | "PARSE_BYTES" | "PARSE_SHARD_BUFFER" }>,
 ): Promise<ShardParsed> {
   return new Promise((resolve, reject) => {
     const onMsg = (e: MessageEvent<ShardParsed | ShardError>) => {
@@ -220,8 +301,11 @@ function runShardParsed(
       resolve(data);
     };
     worker.addEventListener("message", onMsg);
-    if (req.type === "PARSE_BYTES") worker.postMessage(req, [req.buf]);
-    else worker.postMessage(req);
+    if (req.type === "PARSE_BYTES" || req.type === "PARSE_SHARD_BUFFER") {
+      worker.postMessage(req, [req.buf]);
+    } else {
+      worker.postMessage(req);
+    }
   });
 }
 
@@ -245,12 +329,59 @@ function runShardPartial(
   });
 }
 
-/** Prewarm normalize map; overlaps sibling shard feeds when kicked per SHARD_PARSED. */
-function runShardEnsureMode(
+function runShardTimeline(
   worker: Worker,
-  epoch: number,
-  mode: number,
-): Promise<void> {
+  req: Extract<ShardRequest, { type: "ENDPOINT_TIMELINE" }>,
+): Promise<ArrayBuffer> {
+  return new Promise((resolve, reject) => {
+    const onMsg = (e: MessageEvent<ShardTimeline | ShardError>) => {
+      const data = e.data;
+      if (data.type === "SHARD_TIMELINE" && data.requestId !== req.requestId) return;
+      if (data.type !== "SHARD_TIMELINE" && data.type !== "SHARD_ERROR") return;
+      worker.removeEventListener("message", onMsg);
+      if (data.type === "SHARD_ERROR") {
+        reject(new Error(data.message));
+        return;
+      }
+      resolve(data.wire);
+    };
+    worker.addEventListener("message", onMsg);
+    worker.postMessage(req);
+  });
+}
+
+let timelineRequestId = 0;
+
+/** Every shard's days and hours for one endpoint, merged like the dashboard's. */
+async function endpointTimeline(
+  options: ParseOptions,
+  method: string,
+  path: string,
+): Promise<EndpointTimeline> {
+  const requestId = ++timelineRequestId;
+  const methodIndex = METHODS.findIndex((m) => m === method);
+  if (methodIndex < 0) throw new Error(`Unknown method ${method}`);
+  const wires = await Promise.all(
+    shardPool.slice(0, activeShardCount).map((worker, shardIndex) =>
+      runShardTimeline(worker, {
+        type: "ENDPOINT_TIMELINE",
+        epoch,
+        shardIndex,
+        requestId,
+        normalizeMode: options.normalizeMode,
+        statusFamily: options.statusFamily,
+        minMs: options.minMs,
+        dateFilter: options.dateFilter,
+        method: methodIndex,
+        path,
+      }),
+    ),
+  );
+  return mergeTimelineBuckets(wires.flatMap((wire) => decodeTimelineWire(new Uint8Array(wire))));
+}
+
+/** Prewarm normalize map; overlaps sibling shard feeds when kicked per SHARD_PARSED. */
+function runShardEnsureMode(worker: Worker, epoch: number, mode: number): Promise<void> {
   return new Promise((resolve, reject) => {
     const onMsg = (e: MessageEvent<ShardModeReady | ShardError>) => {
       const data = e.data;
@@ -268,22 +399,33 @@ function runShardEnsureMode(
 }
 
 function absorbMeta(shards: ShardParsed[]) {
-  hitCount = 0;
   unmatchedCount = 0;
   unmatchedSample = [];
   cronEvents = [];
   let mask = 0;
+  const hourlyPartials = [];
+  const allDates: string[] = [];
+  const dailyPartials = [];
   for (const s of shards) {
-    hitCount += s.hitCount;
     unmatchedCount += s.unmatchedCount;
     mask |= s.methodsMask;
+    hourlyPartials.push(decodeHourlyWire(new Uint8Array(s.hourlyWire)));
     cronEvents.push(...decodeCronWire(new Uint8Array(s.cronWire)));
+    if (s.datesWire) {
+      allDates.push(...decodeDatesWire(new Uint8Array(s.datesWire)));
+    }
+    if (s.dailyWire) {
+      dailyPartials.push(decodeDailyWire(new Uint8Array(s.dailyWire)));
+    }
     for (const line of decodeUnmatchedWire(new Uint8Array(s.unmatchedWire))) {
       if (unmatchedSample.length >= 40) break;
       unmatchedSample.push(line);
     }
   }
+  hourlyStats = finalizeHourlyStats(mergeHourlyPartials(hourlyPartials));
   methods = methodsFromMask(mask);
+  dates = Array.from(new Set(allDates)).sort();
+  dailyStats = finalizeDailyStats(mergeDailyPartials(dailyPartials));
   // Summary comes from first reagg (needSummary=true); warm reaggs reuse cache.
   cachedSummary = null;
 }
@@ -316,24 +458,36 @@ type ReaggTiming = {
   totalMs: number;
 };
 
-let prekickedPartials: { epoch: number; options: ParseOptions; tasks: Promise<ShardPartial>[] } | null = null;
+let prekickedPartials: {
+  epoch: number;
+  options: ParseOptions;
+  tasks: Promise<ShardPartial>[];
+} | null = null;
+
+/** Endpoint rows of every shard partial, merged by pm2-core into API columns. */
+function mergeApiColumns(partials: Uint8Array[]): Uint8Array {
+  const lengths = Uint32Array.from(partials, (partial) => partial.byteLength);
+  const all = new Uint8Array(lengths.reduce((total, length) => total + length, 0));
+  let offset = 0;
+  for (const partial of partials) {
+    all.set(partial, offset);
+    offset += partial.byteLength;
+  }
+  return merge_pm2_columns(all, lengths, METHODS.length, METHODS.indexOf("GET"));
+}
 
 async function reaggregateShards(
   options: ParseOptions,
-): Promise<{ result: AggregatedResult; timing: ReaggTiming }> {
-  // Summary is filter-independent; first reagg builds it, later runs reuse cache.
-  const needSummary = !cachedSummary?.summary;
+): Promise<{ result: WorkerResult; timing: ReaggTiming }> {
+  const isDateFiltered = !!options.dateFilter && options.dateFilter !== "all";
+  // Summary is filter-independent unless date-filtered; first reagg builds it, later runs reuse cache.
+  const needSummary = !cachedSummary?.summary || isDateFiltered;
   if (activeShardCount === 0) {
     return {
-      result: EMPTY_RESULT,
+      result: EMPTY_WORKER_RESULT,
       timing: { shardReaggMaxMs: 0, decodePartialsMs: 0, finishApiMs: 0, totalMs: 0 },
     };
   }
-
-  self.postMessage({
-    type: "PROGRESS",
-    payload: { stage: "aggregating", processed: 0, total: 100, percent: 0 },
-  } satisfies WorkerResponse);
 
   const t0 = performance.now();
   let tasks: Promise<ShardPartial>[];
@@ -342,7 +496,8 @@ async function reaggregateShards(
     prekickedPartials.epoch === epoch &&
     prekickedPartials.options.normalizeMode === options.normalizeMode &&
     prekickedPartials.options.statusFamily === options.statusFamily &&
-    prekickedPartials.options.minMs === options.minMs
+    prekickedPartials.options.minMs === options.minMs &&
+    prekickedPartials.options.dateFilter === options.dateFilter
   ) {
     tasks = prekickedPartials.tasks;
     prekickedPartials = null;
@@ -357,6 +512,7 @@ async function reaggregateShards(
           normalizeMode: options.normalizeMode,
           statusFamily: options.statusFamily,
           minMs: options.minMs,
+          dateFilter: options.dateFilter,
           needSummary,
         }),
       );
@@ -367,34 +523,33 @@ async function reaggregateShards(
   let shardReaggMaxMs = 0;
   for (const w of wires) shardReaggMaxMs = Math.max(shardReaggMaxMs, w.reaggMs);
 
-  const tDecode = performance.now();
-  const partials: AggPartial[] = [];
-  for (const w of wires) {
-    const { partial } = decodePm2Partial(new Uint8Array(w.partial));
-    partials.push(needSummary ? partial : { buckets: partial.buckets, summary: null });
-  }
-  const decodePartialsMs = performance.now() - tDecode;
-
   const tFinish = performance.now();
-  const { api, summary: built } = finishApiFromPartials(partials, options, {
-    count: hitCount,
-    unmatchedCount,
-  });
+  const partials = wires.map((w) => new Uint8Array(w.partial));
+  const api = apiColumnsFromMerge(mergeApiColumns(partials));
+  const built = mergePm2Summary(partials, needSummary);
+  // Decoding and merging are one pass now; the stage is kept for bench history.
+  const decodePartialsMs = 0;
   const cron = aggregateCron(cronEvents, options);
-  const summary = cachedSummary?.summary ?? built!;
+  const summary = (isDateFiltered ? built : cachedSummary?.summary) ?? built!;
   const methodList = cachedSummary?.methods ?? methods;
 
   let starts = 0;
   let dones = 0;
   let fails = 0;
+  const dateFilter = isDateFiltered ? options.dateFilter! : null;
   for (const e of cronEvents) {
+    if (dateFilter && e.ts && !e.ts.startsWith(dateFilter)) continue;
     if (e.event === "start") starts++;
     else if (e.event === "done") dones++;
     else fails++;
   }
 
-  const result: AggregatedResult = {
-    api,
+  const activeHourlyStats = isDateFiltered
+    ? (dailyStats.find((d) => d.date === options.dateFilter)?.hourlyStats ?? hourlyStats)
+    : hourlyStats;
+
+  const result: WorkerResult = {
+    apiColumns: api,
     cron,
     summary,
     cronSummary: {
@@ -404,31 +559,39 @@ async function reaggregateShards(
       jobs: cron.length,
       slowestRun: cron.reduce((m, r) => Math.max(m, r.maxMs), 0),
     },
-    hourlyStats: buildHourlyStats(undefined, api),
+    hourlyStats: activeHourlyStats,
     methods: methodList,
     unmatchedSample,
     unmatchedCount,
+    dates,
+    dailyStats,
   };
   const finishApiMs = performance.now() - tFinish;
   const totalMs = performance.now() - t0;
 
-  cachedSummary = { summary: result.summary, methods: result.methods };
+  if (!isDateFiltered) {
+    cachedSummary = { summary: result.summary, methods: result.methods };
+  }
   return {
     result,
     timing: { shardReaggMaxMs, decodePartialsMs, finishApiMs, totalMs },
   };
 }
 
-async function parseFileSharded(file: File, normalizeMode: string) {
+async function parseFilesSharded(input: File | File[], normalizeMode: NormalizeMode) {
+  const files = Array.isArray(input) ? input : [input];
+  // SAFETY: Blob satisfies the Blob/File slice and size interface consumed by parseBlobChunked.
+  const compositeFile = files.length === 1 ? files[0]! : (new Blob(files) as File);
   epoch++;
   const ep = epoch;
   resetMeta();
   parseWallOrigin = performance.now();
-  const n = shardCountFor(file.size);
-  const { wasmCompileMs, shardPoolInitMs } = await ensureShardPool();
+  const n = shardCountFor(compositeFile.size);
+  const { wasmCompileMs, shardPoolInitMs } = await ensureShardPool(n);
+  poolGrown ||= n > 1;
   clearShards(ep);
 
-  const total = file.size || 1;
+  const total = compositeFile.size || 1;
   const lastProgress = { t: 0 };
   const PROGRESS_MS = 150;
 
@@ -449,13 +612,13 @@ async function parseFileSharded(file: File, normalizeMode: string) {
 
   const ranges: { start: number; end: number }[] = [];
   if (n === 1) {
-    ranges.push({ start: 0, end: file.size });
+    ranges.push({ start: 0, end: compositeFile.size });
   } else {
-    const chunk = Math.ceil(file.size / n);
+    const chunk = Math.ceil(compositeFile.size / n);
     for (let i = 0; i < n; i++) {
       const start = i * chunk;
-      const end = i === n - 1 ? file.size : Math.min(file.size, (i + 1) * chunk);
-      if (start >= file.size) break;
+      const end = i === n - 1 ? compositeFile.size : Math.min(compositeFile.size, (i + 1) * chunk);
+      if (start >= compositeFile.size) break;
       ranges.push({ start, end });
     }
   }
@@ -468,22 +631,24 @@ async function parseFileSharded(file: File, normalizeMode: string) {
   try {
     if (cancelled) throw new Error("Cancelled");
     const defaultOptions: ParseOptions = {
-      normalizeMode: normalizeMode as any,
+      normalizeMode,
       statusFamily: "all",
       minMs: 0,
+      methodFilter: null,
+      cronQuery: "",
+      cronMinMs: 0,
+      cronShowFailedOnly: false,
+      dateFilter: null,
     };
     const prekickedTasks: Promise<ShardPartial>[] = Array.from({ length: ranges.length });
     prekickedPartials = { epoch: ep, options: defaultOptions, tasks: prekickedTasks };
 
     const results = await Promise.all(
       ranges.map(async (r, i) => {
-        if (i > 0) {
-          await new Promise((resolve) => setTimeout(resolve, i * 4));
-        }
         const parsed = await runShardParsed(shardPool[i]!, {
           type: "PARSE_SHARD",
           epoch: ep,
-          file,
+          file: compositeFile,
           start: r.start,
           end: r.end,
           shardIndex: i,
@@ -508,7 +673,7 @@ async function parseFileSharded(file: File, normalizeMode: string) {
     absorbMeta(results);
     activeShardCount = results.length;
     const wasmHeapMB = results.reduce((s, r) => s + (r.wasmHeapBytes ?? 0), 0) / (1024 * 1024);
-    const perShardEntryMB = results.reduce((s, r) => s + ((r.hitCount * 16) / (1024 * 1024)), 0);
+    const perShardEntryMB = results.reduce((s, r) => s + (r.hitCount * 12) / (1024 * 1024), 0);
     self.postMessage({
       type: "PROGRESS",
       payload: { stage: "parsing", processed: total, total, percent: 100 },
@@ -536,12 +701,12 @@ async function parseFileSharded(file: File, normalizeMode: string) {
   }
 }
 
-async function parseText(text: string, normalizeMode: string) {
+async function parseText(text: string, normalizeMode: NormalizeMode) {
   epoch++;
   const ep = epoch;
   resetMeta();
   parseWallOrigin = performance.now();
-  const { wasmCompileMs, shardPoolInitMs } = await ensureShardPool();
+  const { wasmCompileMs, shardPoolInitMs } = await ensureShardPool(1);
   clearShards(ep);
   const buf = new TextEncoder().encode(text).buffer;
   const shard = await runShardParsed(shardPool[0]!, {
@@ -570,6 +735,336 @@ async function parseText(text: string, normalizeMode: string) {
   };
 }
 
+type StreamState = {
+  order: number[];
+  shard: number;
+  ended: Promise<ShardStreamEnded>;
+  recycle: MessagePort | undefined;
+};
+
+/** A stream whose chunks are parsed as sub-streams on whichever shard has the least bytes. */
+type SpreadState = {
+  order: number[];
+  fileSize: number;
+  /** Sub-streams whose last line continues into the next chunk. */
+  waiting: number[];
+  /** Last byte of the previous chunk (a newline before the first chunk). */
+  lastByte: number;
+  recycle: MessagePort | undefined;
+};
+
+type StreamSession = {
+  epoch: number;
+  streams: Map<number, StreamState>;
+  spreads: Map<number, SpreadState>;
+  active: number[];
+  bytes: number[];
+  used: number;
+  pending: Map<number, (ended: ShardStreamEnded) => void>;
+  listeners: ((e: MessageEvent<ShardStreamEnded | ShardChunkDone | ShardError>) => void)[];
+};
+
+/** Open streamed import, if any. Streams are spread over the shards as they open. */
+let streamSession: StreamSession | null = null;
+
+/** Sub-stream ids, kept apart from the ids the main thread assigns. */
+let nextSubStreamId = 0x40000000;
+const NEWLINE = 10;
+
+async function startStreams() {
+  epoch++;
+  const ep = epoch;
+  resetMeta();
+  parseWallOrigin = performance.now();
+  prekickedPartials = null;
+  const n = poolSize();
+  const { wasmCompileMs, shardPoolInitMs } = await ensureShardPool(n);
+  poolGrown = true;
+  const pending = new Map<number, (ended: ShardStreamEnded) => void>();
+  const listeners = shardPool.map((worker) => {
+    const listener = (e: MessageEvent<ShardStreamEnded | ShardChunkDone | ShardError>) => {
+      if (e.data.type === "STREAM_CHUNK_DONE") {
+        const recycle = streamSession?.streams.get(e.data.streamId)?.recycle;
+        if (e.data.epoch === ep && recycle) recycle.postMessage(e.data.buf, [e.data.buf]);
+        else freeChunk(new Uint8Array(e.data.buf));
+        return;
+      }
+      if (e.data.type !== "STREAM_ENDED" || e.data.epoch !== ep) return;
+      pending.get(e.data.streamId)?.(e.data);
+      pending.delete(e.data.streamId);
+    };
+    worker.addEventListener("message", listener);
+    return listener;
+  });
+  streamSession = {
+    epoch: ep,
+    streams: new Map(),
+    spreads: new Map(),
+    active: Array.from({ length: n }, () => 0),
+    bytes: Array.from({ length: n }, () => 0),
+    used: 0,
+    pending,
+    listeners,
+  };
+  lastParsePartial = {
+    wasmCompileMs,
+    shardPoolInitMs,
+    readMs: 0,
+    copyIngestMs: 0,
+    feedMs: 0,
+    endShardMs: 0,
+    metaWireMs: 0,
+    shardWallMaxMs: 0,
+    mergeMetaMs: 0,
+    shardCount: 0,
+  };
+}
+
+function openStream(payload: Extract<WorkerMessage, { type: "STREAM_OPEN" }>["payload"]) {
+  const session = streamSession!;
+  if (payload.spread && session.active.length > 1) {
+    session.spreads.set(payload.streamId, {
+      order: payload.order,
+      fileSize: payload.fileSize,
+      waiting: [],
+      lastByte: NEWLINE,
+      recycle: payload.recycle,
+    });
+    return;
+  }
+  // Least busy shard; ties go to the lowest index so the used shards stay a prefix.
+  let shard = 0;
+  for (let i = 1; i < session.active.length; i++) {
+    if (
+      session.active[i]! < session.active[shard]! ||
+      (session.active[i] === session.active[shard] && session.bytes[i]! < session.bytes[shard]!)
+    ) {
+      shard = i;
+    }
+  }
+  beginShardStream(
+    session,
+    shard,
+    payload.streamId,
+    payload.order,
+    payload.sizeHint,
+    { start: payload.start, end: payload.end, fileSize: payload.fileSize },
+    payload.recycle,
+  );
+}
+
+function beginShardStream(
+  session: StreamSession,
+  shard: number,
+  streamId: number,
+  order: number[],
+  sizeHint: number,
+  range: { start: number; end: number; fileSize: number },
+  recycle: MessagePort | undefined,
+) {
+  session.active[shard]!++;
+  session.bytes[shard]! += sizeHint;
+  session.used = Math.max(session.used, shard + 1);
+  const ended = new Promise<ShardStreamEnded>((resolve) => session.pending.set(streamId, resolve));
+  session.streams.set(streamId, { order, shard, ended, recycle });
+  shardPool[shard]!.postMessage({
+    type: "STREAM_BEGIN",
+    epoch: session.epoch,
+    streamId,
+    ...range,
+  } satisfies ShardRequest);
+}
+
+function pushShardChunk(
+  session: StreamSession,
+  streamId: number,
+  offset: number,
+  buffer: ArrayBuffer,
+) {
+  const stream = session.streams.get(streamId)!;
+  shardPool[stream.shard]!.postMessage(
+    {
+      type: "STREAM_CHUNK",
+      epoch: session.epoch,
+      streamId,
+      offset,
+      buf: buffer,
+    } satisfies ShardRequest,
+    [buffer],
+  );
+}
+
+function endShardStream(session: StreamSession, streamId: number) {
+  const stream = session.streams.get(streamId)!;
+  session.active[stream.shard]!--;
+  shardPool[stream.shard]!.postMessage({
+    type: "STREAM_END",
+    epoch: session.epoch,
+    streamId,
+  } satisfies ShardRequest);
+}
+
+/**
+ * Parse one chunk of a spread stream as its own sub-stream, owning the lines that start in
+ * the chunk. The sub-stream begins at the chunk's first line start, so the shard skips the
+ * line the previous chunk began; that line's tail is copied to the previous sub-stream.
+ */
+function spreadChunk(
+  session: StreamSession,
+  spread: SpreadState,
+  offset: number,
+  buffer: ArrayBuffer,
+) {
+  const bytes = new Uint8Array(buffer);
+  const length = bytes.length;
+  if (length === 0) return;
+  const newline = bytes.indexOf(NEWLINE);
+  const lastByte = bytes[length - 1]!;
+  // Relative index of the first line that starts in this chunk, or -1 when none does.
+  let firstLine: number;
+  if (spread.lastByte === NEWLINE) {
+    for (const id of spread.waiting) endShardStream(session, id);
+    spread.waiting = [];
+    firstLine = 0;
+  } else {
+    const head = newline < 0 ? length : newline + 1;
+    for (const id of spread.waiting) pushShardChunk(session, id, offset, buffer.slice(0, head));
+    if (newline >= 0) {
+      for (const id of spread.waiting) endShardStream(session, id);
+      spread.waiting = [];
+    }
+    firstLine = newline >= 0 && head < length ? head : -1;
+  }
+  spread.lastByte = lastByte;
+  if (firstLine < 0) return;
+
+  let shard = 0;
+  for (let i = 1; i < session.bytes.length; i++) {
+    if (session.bytes[i]! < session.bytes[shard]!) shard = i;
+  }
+  const start = offset + firstLine;
+  const id = nextSubStreamId++;
+  beginShardStream(
+    session,
+    shard,
+    id,
+    [...spread.order, start],
+    length - firstLine,
+    { start, end: offset + length, fileSize: spread.fileSize },
+    spread.recycle,
+  );
+  // A stream starting past 0 drops bytes up to its first newline. Starting at a line
+  // boundary, it is given the newline before it; otherwise it skips the cut line itself.
+  if (firstLine === 0 && offset > 0) {
+    pushShardChunk(session, id, offset - 1, new Uint8Array([NEWLINE]).buffer);
+  }
+  pushShardChunk(session, id, offset, buffer);
+  spread.waiting.push(id);
+}
+
+function compareOrder(a: number[], b: number[]): number {
+  for (let i = 0; i < Math.min(a.length, b.length); i++) {
+    if (a[i] !== b[i]) return a[i]! - b[i]!;
+  }
+  return a.length - b.length;
+}
+
+function runShardStreamFinish(
+  worker: Worker,
+  ep: number,
+  shardIndex: number,
+  normalizeMode: NormalizeMode,
+): Promise<ShardParsed> {
+  return new Promise((resolve, reject) => {
+    const onMsg = (e: MessageEvent<ShardParsed | ShardError>) => {
+      const data = e.data;
+      if (data.type !== "SHARD_PARSED" && data.type !== "SHARD_ERROR") return;
+      worker.removeEventListener("message", onMsg);
+      if (data.type === "SHARD_ERROR") {
+        reject(new Error(data.message));
+        return;
+      }
+      resolve(data);
+    };
+    worker.addEventListener("message", onMsg);
+    worker.postMessage({
+      type: "STREAM_FINISH",
+      epoch: ep,
+      shardIndex,
+      normalizeMode,
+    } satisfies ShardRequest);
+  });
+}
+
+async function finishStreams(normalizeMode: NormalizeMode) {
+  const session = streamSession!;
+  const ep = session.epoch;
+  const streams = [...session.streams.values()];
+  const ended = await Promise.all(streams.map((stream) => stream.ended));
+  const results = await Promise.all(
+    Array.from({ length: Math.max(1, session.used) }, (_, shardIndex) =>
+      runShardStreamFinish(shardPool[shardIndex]!, ep, shardIndex, normalizeMode),
+    ),
+  );
+  for (const [index, worker] of shardPool.entries()) {
+    worker.removeEventListener("message", session.listeners[index]!);
+  }
+  for (const stream of streams) stream.recycle?.close();
+  streamSession = null;
+  if (ep !== epoch) throw new Error("Cancelled");
+
+  results.sort((a, b) => a.shardIndex - b.shardIndex);
+  absorbMeta(results);
+  // Cron pairing and the unmatched sample follow file order, not shard order.
+  const ordered = streams
+    .map((stream, index) => ({ order: stream.order, ended: ended[index]! }))
+    .sort((a, b) => compareOrder(a.order, b.order));
+  cronEvents = ordered.flatMap(({ ended }) => decodeCronWire(new Uint8Array(ended.cronWire)));
+  unmatchedSample = ordered
+    .flatMap(({ ended }) => decodeUnmatchedWire(new Uint8Array(ended.unmatchedWire)))
+    .slice(0, 40);
+  activeShardCount = results.length;
+  prekickedPartials = {
+    epoch: ep,
+    options: {
+      normalizeMode,
+      statusFamily: "all",
+      minMs: 0,
+      methodFilter: null,
+      cronQuery: "",
+      cronMinMs: 0,
+      cronShowFailedOnly: false,
+    },
+    tasks: results.map((parsed) =>
+      Promise.resolve<ShardPartial>({
+        type: "SHARD_PARTIAL",
+        shardIndex: parsed.shardIndex,
+        epoch: ep,
+        partial: parsed.partialWire!,
+        reaggMs: 0,
+      }),
+    ),
+  };
+
+  const mt = maxTiming(results);
+  const wasmHeapMB = results.reduce((s, r) => s + (r.wasmHeapBytes ?? 0), 0) / (1024 * 1024);
+  const pathCount = results.reduce((s, r) => s + (r.pathCount ?? 0), 0);
+  console.info(
+    `[memprobe] shards=${results.length} streams=${streams.length} wasmTotal=${wasmHeapMB.toFixed(1)}MB paths=${pathCount}`,
+  );
+  lastParsePartial = {
+    ...lastParsePartial!,
+    copyIngestMs: mt.copyIngestMs,
+    feedMs: mt.feedMs,
+    endShardMs: mt.endShardMs,
+    metaWireMs: mt.metaWireMs,
+    shardWallMaxMs: mt.shardWallMs,
+    shardCount: results.length,
+    workerWasmHeapMB: wasmHeapMB,
+    paths: pathCount,
+  };
+}
+
 function buildParsePerf(reagg: ReaggTiming): ParsePerfStages {
   const base = lastParsePartial!;
   return {
@@ -583,8 +1078,110 @@ function buildParsePerf(reagg: ReaggTiming): ParsePerfStages {
   };
 }
 
+type StreamMessage = Extract<
+  WorkerMessage,
+  {
+    type:
+      | "STREAMS_PREWARM"
+      | "STREAMS_START"
+      | "STREAM_OPEN"
+      | "STREAM_CHUNK"
+      | "STREAM_CLOSE"
+      | "STREAMS_FINISH";
+  }
+>;
+
+async function handleStreamMessage(msg: StreamMessage): Promise<void> {
+  if (msg.type === "STREAMS_PREWARM") {
+    // The import that needs the pool reports a failure.
+    if (!streamSession) await ensureShardPool(poolSize()).catch(() => {});
+    return;
+  }
+  if (msg.type === "STREAMS_START") {
+    cancelled = false;
+    await startStreams();
+    return;
+  }
+  if (msg.type === "STREAM_OPEN") {
+    if (streamSession) openStream(msg.payload);
+    return;
+  }
+  if (msg.type === "STREAM_CHUNK") {
+    if (!streamSession) return;
+    const { buffer, offset, streamId } = msg.payload;
+    const spread = streamSession.spreads.get(streamId);
+    if (spread) spreadChunk(streamSession, spread, offset, buffer);
+    else if (streamSession.streams.has(streamId))
+      pushShardChunk(streamSession, streamId, offset, buffer);
+    return;
+  }
+  if (msg.type === "STREAM_CLOSE") {
+    if (!streamSession) return;
+    const { streamId } = msg.payload;
+    const spread = streamSession.spreads.get(streamId);
+    if (spread) {
+      for (const id of spread.waiting) endShardStream(streamSession, id);
+      streamSession.spreads.delete(streamId);
+    } else if (streamSession.streams.has(streamId)) endShardStream(streamSession, streamId);
+    return;
+  }
+  if (msg.type === "STREAMS_FINISH") {
+    if (!streamSession) throw new Error("No streamed import is open");
+    await finishStreams(msg.payload.options.normalizeMode);
+    if (cancelled) throw new Error("Cancelled");
+    const { result, timing } = await reaggregateShards(msg.payload.options);
+    self.postMessage({ type: "PERF", payload: buildParsePerf(timing) } satisfies WorkerResponse);
+    postResult(result);
+    const heapMB = lastParsePartial?.workerWasmHeapMB;
+    self.postMessage(
+      heapMB != null ? { type: "DONE", payload: { workerWasmHeapMB: heapMB } } : { type: "DONE" },
+    );
+    return;
+  }
+}
+
+/** Stream messages run in arrival order even while an earlier one awaits the shard pool. */
+let streamChain = Promise.resolve();
+
 self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
   const msg = e.data;
+  if (
+    msg.type === "STREAMS_PREWARM" ||
+    msg.type === "STREAMS_START" ||
+    msg.type === "STREAM_OPEN" ||
+    msg.type === "STREAM_CHUNK" ||
+    msg.type === "STREAM_CLOSE" ||
+    msg.type === "STREAMS_FINISH"
+  ) {
+    streamChain = streamChain
+      .then(() => handleStreamMessage(msg))
+      .catch((err: Error) => {
+        self.postMessage({
+          type: "ERROR",
+          payload: { message: err instanceof Error ? err.message : String(err) },
+        } satisfies WorkerResponse);
+      });
+    return;
+  }
+  if (msg.type === "ENDPOINT_TIMELINE") {
+    const { id, options, method, path } = msg.payload;
+    try {
+      const timeline =
+        activeShardCount === 0
+          ? { dailyStats: [], hourlyStats: [] }
+          : await endpointTimeline(options, method, path);
+      self.postMessage({
+        type: "ENDPOINT_TIMELINE",
+        payload: { id, timeline },
+      } satisfies WorkerResponse);
+    } catch (err) {
+      self.postMessage({
+        type: "ENDPOINT_TIMELINE",
+        payload: { id, timeline: null, error: err instanceof Error ? err.message : String(err) },
+      } satisfies WorkerResponse);
+    }
+    return;
+  }
   try {
     if (msg.type === "CANCEL") {
       cancelled = true;
@@ -601,8 +1198,9 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
 
     cancelled = false;
 
-    if (msg.type === "PARSE_FILE") {
-      await parseFileSharded(msg.payload.file, msg.payload.options.normalizeMode);
+    if (msg.type === "PARSE_FILE" || msg.type === "PARSE_FILES") {
+      const files = "files" in msg.payload ? msg.payload.files : [msg.payload.file];
+      await parseFilesSharded(files, msg.payload.options.normalizeMode);
       if (cancelled) throw new Error("Cancelled");
       const { result, timing } = await reaggregateShards(msg.payload.options);
       if (lastParsePartial) {
@@ -611,14 +1209,11 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
           payload: buildParsePerf(timing),
         } satisfies WorkerResponse);
       }
-      self.postMessage({ type: "RESULT", payload: result } satisfies WorkerResponse);
+      postResult(result);
       const heapMB = lastParsePartial?.workerWasmHeapMB;
-      self.postMessage(
-        {
-          type: "DONE",
-          ...(heapMB != null ? { payload: { workerWasmHeapMB: heapMB } } : {}),
-        } satisfies WorkerResponse,
-      );
+      const doneResponse: WorkerResponse =
+        heapMB != null ? { type: "DONE", payload: { workerWasmHeapMB: heapMB } } : { type: "DONE" };
+      self.postMessage(doneResponse);
       return;
     }
 
@@ -631,14 +1226,14 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
           payload: buildParsePerf(timing),
         } satisfies WorkerResponse);
       }
-      self.postMessage({ type: "RESULT", payload: result } satisfies WorkerResponse);
+      postResult(result);
       self.postMessage({ type: "DONE" } satisfies WorkerResponse);
       return;
     }
 
     if (msg.type === "REAGGREGATE") {
       if (activeShardCount === 0) {
-        self.postMessage({ type: "RESULT", payload: EMPTY_RESULT } satisfies WorkerResponse);
+        postResult(EMPTY_WORKER_RESULT);
         return;
       }
       const { result, timing } = await reaggregateShards(msg.payload.options);
@@ -646,7 +1241,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         type: "PERF",
         payload: { kind: "reagg", ...timing },
       } satisfies WorkerResponse);
-      self.postMessage({ type: "RESULT", payload: result } satisfies WorkerResponse);
+      postResult(result);
       self.postMessage({ type: "DONE" } satisfies WorkerResponse);
     }
   } catch (err) {
