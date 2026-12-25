@@ -1,9 +1,6 @@
 import { For, onCleanup, Show } from "solid-js";
 import { Dynamic } from "@solidjs/web";
-import Settings from "@lucide/solid/icons/settings";
-import Moon from "@lucide/solid/icons/moon";
-import Sun from "@lucide/solid/icons/sun";
-import X from "@lucide/solid/icons/x";
+import { Moon, Settings, Sun, X } from "../ui/icons";
 import { appModeState, appModeStore, type AppMode } from "../../store/appModeStore";
 import { analysisState, analysisStore } from "../../store/analysisStore";
 import { mongoState, mongoStore, MONGO_VIEWS } from "../../store/mongoStore";
@@ -235,10 +232,13 @@ function AppControls() {
   );
 }
 
-/** Replaces the sidebar until logs are loaded; the start page has the name and log type tabs. */
+/**
+ * Replaces the sidebar until logs are loaded; the start page has the name and log type tabs. It
+ * floats over the page, so the start page drawing runs up to the window edge.
+ */
 export function StartBar() {
   return (
-    <header class="flex h-15 shrink-0 items-center px-5">
+    <header class="fixed top-0 right-0 z-10 flex h-15 items-center px-5">
       <AppControls />
     </header>
   );

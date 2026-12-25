@@ -3,7 +3,6 @@ import MongoParserWorker from "../workers/mongoParserWorker.ts?worker";
 import { mongoStore } from "../store/mongoStore";
 import { formatNum } from "../utils/format";
 import { isDesktop } from "../utils/platform";
-import { whenIdle } from "../utils/idle";
 import { createLatest } from "../utils/latest";
 import {
   clearNative,
@@ -15,6 +14,7 @@ import {
   reaggregateMongoNative,
 } from "../services/nativeBridge";
 import type {
+  MongoAggregationResult,
   MongoDetail,
   MongoDetailKind,
   MongoFilters,
@@ -228,35 +228,29 @@ export function startMongoStreams(): void {
   getOrCreateMongoWorker().postMessage({ type: "STREAMS_START" } satisfies MongoWorkerMessage);
 }
 
-/** `exactSize` is false when `size` is only a hint, as with gzip trailers. */
-export function openMongoSource(
-  sourceId: number,
-  order: number[],
-  size: number,
-  exactSize: boolean,
-  recycle?: MessagePort,
-): void {
+export function openMongoSource(sourceId: number, order: number[], recycle?: MessagePort): void {
   getOrCreateMongoWorker().postMessage(
     {
       type: "SOURCE_OPEN",
-      payload: { sourceId, order, size, exactSize, recycle },
+      payload: { sourceId, order, recycle },
     } satisfies MongoWorkerMessage,
     recycle ? [recycle] : [],
   );
 }
 
-/** Transfers `buffer`, which holds the source's bytes from offset `offset`. */
-export function pushMongoChunk(sourceId: number, offset: number, buffer: ArrayBuffer): void {
+/** Transfers `buffer`, which holds the source's next bytes. */
+export function pushMongoChunk(sourceId: number, buffer: ArrayBuffer): void {
   getOrCreateMongoWorker().postMessage(
-    { type: "SOURCE_CHUNK", payload: { sourceId, offset, buffer } } satisfies MongoWorkerMessage,
+    { type: "SOURCE_CHUNK", payload: { sourceId, buffer } } satisfies MongoWorkerMessage,
     [buffer],
   );
 }
 
-export function closeMongoSource(sourceId: number, size: number): void {
+/** A log that `failed` to decode is left out of the result. */
+export function closeMongoSource(sourceId: number, failed = false): void {
   getOrCreateMongoWorker().postMessage({
     type: "SOURCE_CLOSE",
-    payload: { sourceId, size },
+    payload: { sourceId, failed },
   } satisfies MongoWorkerMessage);
 }
 
@@ -391,6 +385,16 @@ export function clearMongo(): void {
   clearAnalysis();
 }
 
-// Prewarm after first paint so the worker script fetch and Wasm compile stay off the load
-// path. The desktop app parses natively, so its workers are created only if a browser path needs them.
-if (!isDesktop()) whenIdle(() => getOrCreateMongoWorker());
+/** Gets the parser ready for the first import, like `warmUpPm2`. */
+export function warmUpMongo(): Promise<MongoAggregationResult> {
+  const sampleOnly = isDesktop();
+  const target = sampleOnly ? new MongoParserWorker() : getOrCreateMongoWorker();
+  target.postMessage({ type: "WARM_UP", payload: { sampleOnly } } satisfies MongoWorkerMessage);
+  return new Promise((resolve) => {
+    target.addEventListener("message", ({ data }: MessageEvent<MongoWorkerResponse>) => {
+      if (data.type !== "SAMPLE") return;
+      resolve(data.payload);
+      if (sampleOnly) target.terminate();
+    });
+  });
+}
